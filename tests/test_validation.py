@@ -34,7 +34,7 @@ def _base_values(**overrides: object) -> dict[str, object]:
     return values
 
 
-# One parametrised case per row of requirements.md §7.1 (22 rows).
+# One parametrised case per row of requirements.md §7.1 (26 rows).
 SECTION_7_1_CASES = [
     pytest.param(
         [_base_values(product="Pen")],
@@ -107,22 +107,42 @@ SECTION_7_1_CASES = [
         id="row-09-quantity-zero-or-negative",
     ),
     pytest.param(
+        [_base_values(quantity="1000000"), _base_values(quantity=1000000)],
+        True,
+        [
+            SaleRecord(product="Pen", quantity=1000000, unit_price=Decimal("1.00")),
+            SaleRecord(product="Pen", quantity=1000000, unit_price=Decimal("1.00")),
+        ],
+        id="row-10-quantity-max-valid",
+    ),
+    pytest.param(
+        [
+            _base_values(quantity="1000001"),
+            _base_values(quantity=1000001),
+            _base_values(quantity="1" + "0" * 39),
+            _base_values(quantity=10**39),
+        ],
+        False,
+        ["quantity", "at most 1000000"],
+        id="row-11-quantity-above-max",
+    ),
+    pytest.param(
         [_base_values(quantity="2.5"), _base_values(quantity=Decimal("2.0"))],
         False,
         ["quantity", "decimal"],
-        id="row-10-quantity-decimal-point",
+        id="row-12-quantity-decimal-point",
     ),
     pytest.param(
         [_base_values(quantity="abc"), _base_values(quantity="")],
         False,
         ["quantity", "whole number"],
-        id="row-11-quantity-non-numeric-or-empty",
+        id="row-13-quantity-non-numeric-or-empty",
     ),
     pytest.param(
         [_base_values(quantity=True), _base_values(quantity=None)],
         False,
         ["quantity", "whole number"],
-        id="row-12-quantity-json-bool-null",
+        id="row-14-quantity-json-bool-null",
     ),
     pytest.param(
         [
@@ -142,7 +162,7 @@ SECTION_7_1_CASES = [
             SaleRecord(product="Pen", quantity=1, unit_price=Decimal("0.00")),
             SaleRecord(product="Pen", quantity=1, unit_price=Decimal("3.50")),
         ],
-        id="row-13-unit-price-valid-strings",
+        id="row-15-unit-price-valid-strings",
     ),
     pytest.param(
         [
@@ -154,7 +174,7 @@ SECTION_7_1_CASES = [
             SaleRecord(product="Pen", quantity=1, unit_price=Decimal("1.20")),
             SaleRecord(product="Pen", quantity=1, unit_price=Decimal("1.20")),
         ],
-        id="row-14-unit-price-json-decimal-and-str",
+        id="row-16-unit-price-json-decimal-and-str",
     ),
     pytest.param(
         [
@@ -163,7 +183,7 @@ SECTION_7_1_CASES = [
         ],
         False,
         ["unit_price"],
-        id="row-15-unit-price-json-three-decimals-or-exponent",
+        id="row-17-unit-price-json-three-decimals-or-exponent",
     ),
     pytest.param(
         [
@@ -172,7 +192,7 @@ SECTION_7_1_CASES = [
         ],
         False,
         ["unit_price", "at least 0"],
-        id="row-16-unit-price-negative",
+        id="row-18-unit-price-negative",
     ),
     pytest.param(
         [
@@ -182,19 +202,42 @@ SECTION_7_1_CASES = [
         ],
         False,
         ["unit_price", "not a plain decimal amount"],
-        id="row-17-unit-price-explicit-signs",
+        id="row-19-unit-price-explicit-signs",
+    ),
+    pytest.param(
+        [
+            _base_values(unit_price="999999.99"),
+            _base_values(unit_price=Decimal("999999.99")),
+        ],
+        True,
+        [
+            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("999999.99")),
+            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("999999.99")),
+        ],
+        id="row-20-unit-price-max-valid",
+    ),
+    pytest.param(
+        [
+            _base_values(unit_price="1000000.00"),
+            _base_values(unit_price=Decimal("1000000.00")),
+            _base_values(unit_price="1234567890123456789012345678.99"),
+            _base_values(unit_price=Decimal("1234567890123456789012345678.99")),
+        ],
+        False,
+        ["unit_price", "at most 999999.99"],
+        id="row-21-unit-price-above-max",
     ),
     pytest.param(
         [_base_values(unit_price="2.255")],
         False,
         ["unit_price", "two decimals"],
-        id="row-18-unit-price-three-decimals-str",
+        id="row-22-unit-price-three-decimals-str",
     ),
     pytest.param(
         [_base_values(unit_price="1,20")],
         False,
         ["unit_price", "not a plain decimal amount"],
-        id="row-19-unit-price-decimal-comma",
+        id="row-23-unit-price-decimal-comma",
     ),
     pytest.param(
         [
@@ -205,13 +248,13 @@ SECTION_7_1_CASES = [
         ],
         False,
         ["unit_price", "not a plain decimal amount"],
-        id="row-20-unit-price-currency-exponent-text-empty",
+        id="row-24-unit-price-currency-exponent-text-empty",
     ),
     pytest.param(
         [_base_values(unit_price=True), _base_values(unit_price=None)],
         False,
         ["unit_price", "not a plain decimal amount"],
-        id="row-21-unit-price-json-bool-null",
+        id="row-25-unit-price-json-bool-null",
     ),
     pytest.param(
         [
@@ -221,7 +264,7 @@ SECTION_7_1_CASES = [
         ],
         False,
         ["missing"],
-        id="row-22-missing-field-or-key",
+        id="row-26-missing-field-or-key",
     ),
 ]
 
@@ -332,3 +375,19 @@ def test_error_hierarchy_and_messages() -> None:
     assert isinstance(output_err, SalesAnalyserError)
     assert str(unreadable) == "missing.csv: no such file"
     assert str(output_err) == "out/dir: permission denied"
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [
+        pytest.param("1234567890123456789012345678.99", id="csv-text-31-digits"),
+        pytest.param(Decimal("1234567890123456789012345678.99"), id="json-decimal-31-digits"),
+    ],
+)
+def test_thirty_one_digit_unit_price_rejected_without_crash(amount: object) -> None:
+    result = validate_record(
+        RawRecord(source="sales.csv", location="line 2", values=_base_values(unit_price=amount))
+    )
+    assert isinstance(result, InvalidRecord)
+    assert "unit_price" in result.reason
+    assert "999999.99" in result.reason
