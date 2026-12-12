@@ -12,6 +12,10 @@ from sales_analyser.models import InvalidRecord, RawRecord, SaleRecord
 _T = TypeVar("_T")
 
 _TWO_DECIMALS = Decimal("0.01")
+_MAX_QUANTITY = 1_000_000
+_MAX_QUANTITY_DIGITS = 7
+_MAX_UNIT_PRICE = Decimal("999999.99")
+_MAX_UNIT_PRICE_INT_DIGITS = 6
 _PLAIN_DECIMAL_RE = re.compile(r"[0-9]+(?:\.[0-9]{1,2})?")
 _DIGITS_RE = re.compile(r"[0-9]+")
 _NEGATIVE_INT_RE = re.compile(r"-[0-9]+")
@@ -36,15 +40,22 @@ def _validate_quantity(value: object) -> tuple[int | None, str | None]:
     if isinstance(value, int):
         if value < 1:
             return None, "quantity must be a whole number of at least 1"
+        if value > _MAX_QUANTITY:
+            return None, f"quantity must be at most {_MAX_QUANTITY}"
         return value, None
     if isinstance(value, Decimal):
         return None, "quantity must be a whole number without decimal point"
     if isinstance(value, str):
         text = value.strip()
         if _DIGITS_RE.fullmatch(text):
-            quantity = int(text)
-            if quantity < 1:
+            significant = text.lstrip("0")
+            if not significant:
                 return None, "quantity must be a whole number of at least 1"
+            if len(significant) > _MAX_QUANTITY_DIGITS:
+                return None, f"quantity must be at most {_MAX_QUANTITY}"
+            quantity = int(significant)
+            if quantity > _MAX_QUANTITY:
+                return None, f"quantity must be at most {_MAX_QUANTITY}"
             return quantity, None
         if _NEGATIVE_INT_RE.fullmatch(text):
             return None, "quantity must be a whole number of at least 1"
@@ -68,6 +79,8 @@ def _validate_decimal_unit_price(value: Decimal) -> tuple[Decimal | None, str | 
         return None, "unit_price exponent is not allowed"
     if exponent < -2:
         return None, "unit_price has more than two decimals"
+    if value > _MAX_UNIT_PRICE:
+        return None, f"unit_price must be at most {_MAX_UNIT_PRICE}"
     return value.quantize(_TWO_DECIMALS), None
 
 
@@ -77,13 +90,20 @@ def _validate_unit_price(value: object) -> tuple[Decimal | None, str | None]:
     if isinstance(value, int):
         if value < 0:
             return None, "unit_price must be at least 0"
+        if value > _MAX_UNIT_PRICE:
+            return None, f"unit_price must be at most {_MAX_UNIT_PRICE}"
         return Decimal(value).quantize(_TWO_DECIMALS), None
     if isinstance(value, Decimal):
         return _validate_decimal_unit_price(value)
     if isinstance(value, str):
         text = value.strip()
         if _PLAIN_DECIMAL_RE.fullmatch(text):
-            return Decimal(text).quantize(_TWO_DECIMALS), None
+            int_part, *rest = text.split(".", 1)
+            significant_int = int_part.lstrip("0")
+            if len(significant_int) > _MAX_UNIT_PRICE_INT_DIGITS:
+                return None, f"unit_price must be at most {_MAX_UNIT_PRICE}"
+            normalized = (significant_int or "0") + (f".{rest[0]}" if rest else "")
+            return Decimal(normalized).quantize(_TWO_DECIMALS), None
         if _NEGATIVE_DECIMAL_RE.fullmatch(text):
             if Decimal(text) < 0:
                 return None, "unit_price must be at least 0"
