@@ -1,0 +1,12 @@
+{
+  "products": [],
+  "totals": {
+    "quantity": 0,
+    "revenue": "0.00"
+  },
+  "records": {
+    "read": 0,
+    "valid": 0,
+    "invalid": 0
+  }
+}

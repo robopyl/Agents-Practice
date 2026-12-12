@@ -1,0 +1,23 @@
+{
+  "products": [
+    {
+      "product": "Bolígrafo",
+      "quantity": 2,
+      "revenue": "1.70"
+    },
+    {
+      "product": "Cuaderno",
+      "quantity": 1,
+      "revenue": "2.40"
+    }
+  ],
+  "totals": {
+    "quantity": 3,
+    "revenue": "4.10"
+  },
+  "records": {
+    "read": 2,
+    "valid": 2,
+    "invalid": 0
+  }
+}

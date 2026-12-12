@@ -1,0 +1,7 @@
+[
+  {"product": "Pen", "quantity": 10, "unit_price": 1.20},
+  {"product": "Notebook", "quantity": 2, "unit_price": 3.50},
+  {"product": "Pen", "quantity": 3, "unit_price": 1.20},
+  {"product": "Stapler, heavy duty", "quantity": 1, "unit_price": 7.95},
+  {"product": "Notebook", "quantity": 3, "unit_price": 3.50}
+]

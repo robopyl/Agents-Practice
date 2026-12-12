@@ -1,0 +1,23 @@
+{
+  "products": [
+    {
+      "product": "Pen",
+      "quantity": 5,
+      "revenue": "6.00"
+    },
+    {
+      "product": "Stapler",
+      "quantity": 1,
+      "revenue": "7.95"
+    }
+  ],
+  "totals": {
+    "quantity": 6,
+    "revenue": "13.95"
+  },
+  "records": {
+    "read": 10,
+    "valid": 3,
+    "invalid": 7
+  }
+}
