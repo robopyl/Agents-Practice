@@ -5,7 +5,7 @@
 | Version | 1.0.1 |
 | Implements | `requirements.md` v1.0.1 (R-01 to R-19, AE-01 to AE-16) |
 | Status | Approved input — git tags `spec-1.0` and `spec-1.0.1` |
-| Authors | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda Vega Estévez |
+| Authors | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda, Ezequiel |
 | Executed by | Antigravity CLI, one step per feature branch; every merge is approved by a human |
 
 ## 1. Overview
