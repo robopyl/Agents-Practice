@@ -4,7 +4,7 @@
 |---|---|
 | Version | 1.0.1 |
 | Status | Approved input for the Agents Practice (HPI, Unit 3) |
-| Authors and approvers | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda Vega Estévez |
+| Authors and approvers | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda, Ezequiel |
 | Approved on | 2026-12-12 — git tags `spec-1.0` and `spec-1.0.1` |
 | Implemented by | Antigravity CLI (coding agent), following `implementation-plan.md` v1.0 |
 
