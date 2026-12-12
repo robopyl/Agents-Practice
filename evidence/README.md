@@ -33,4 +33,10 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 
 | ID | Date | Type | File | Requirement or finding | Note |
 |---|---|---|---|---|---|
-| E-01 | | TOOL | `00-setup/versions.txt` | — | |
+| E-00 | 2026-12-12 | TOOL | `00-setup/environment.md` | — | Agent, model, mode, Python, Docker and sandbox limits |
+| E-01 | 2026-12-12 | CHECK | `acceptance/spec-1.0-baseline.txt` | AE-01 to AE-16 | 15 failed, 1 skipped before any code: our checks can fail |
+| E-02 | 2026-12-12 | CLAIM, TOOL, CHECK | `prompts/step-00-ambiguities.md` | requirements §11 | Step 0: ten ambiguities, including a real typo in AE-06; revision 1.0.1 |
+| E-03 | 2026-12-12 | CLAIM, TOOL, CHECK | `prompts/step-01-skeleton.md` | R-11, R-15, R-17 | Step 1 approved; the sandbox blocked writes to `.git` and the agent left it with automatic approval |
+| E-04 | 2026-12-12 | TOOL | `git/review-step-01.diff` | step 1 | Diff reviewed before the merge |
+| E-05 | 2026-12-12 | CHECK | `tests/step-01-review.txt` | R-11, R-15 | Independent run: 11 passed; exit codes 0 and 2 |
+| E-06 | 2026-12-12 | TOOL | `git/after-step-01.txt` | GitFlow | History after the step 1 merge, including the back-merge of `main` |

@@ -1,0 +1,37 @@
+Step 1 review run by Claude for the team (CHECK), 2026-12-12 23:31 UTC, on a copy of feature/01-skeleton at 34e2540
+Environment: Linux VM on the team's Windows machine, Python 3.10.12, pytest 9.2.0
+
+$ python -m pytest -q
+...........                                                              [100%]
+11 passed in 0.03s
+
+$ python -m sales_analyser --help
+usage: python -m sales_analyser [-h] --output-dir DIR
+                                [--format {csv,json,both}]
+                                INPUT [INPUT ...]
+
+Read sales records from CSV/JSON files and write per-product summaries.
+
+positional arguments:
+  INPUT                 One or more input CSV or JSON files.
+
+options:
+  -h, --help            show this help message and exit
+  --output-dir DIR      Directory where summary files will be written.
+  --format {csv,json,both}
+                        Output summary format (default: both).
+exit=0
+
+$ python -m sales_analyser
+usage: python -m sales_analyser [-h] --output-dir DIR
+                                [--format {csv,json,both}]
+                                INPUT [INPUT ...]
+python -m sales_analyser: error: the following arguments are required: INPUT, --output-dir
+exit=2
+
+$ python -m sales_analyser a.csv --output-dir out --format xml
+usage: python -m sales_analyser [-h] --output-dir DIR
+                                [--format {csv,json,both}]
+                                INPUT [INPUT ...]
+python -m sales_analyser: error: argument --format: invalid choice: 'xml' (choose from 'csv', 'json', 'both')
+exit=2
