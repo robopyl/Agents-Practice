@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sales>
+  <sale><product>Pen</product><quantity>1</quantity><unit_price>1.20</unit_price></sale>
+</sales>

@@ -1,0 +1,33 @@
+{
+  "products": [
+    {
+      "product": "Marker",
+      "quantity": 4,
+      "revenue": "9.00"
+    },
+    {
+      "product": "Notebook",
+      "quantity": 5,
+      "revenue": "17.50"
+    },
+    {
+      "product": "Pen",
+      "quantity": 18,
+      "revenue": "20.60"
+    },
+    {
+      "product": "Stapler, heavy duty",
+      "quantity": 1,
+      "revenue": "7.95"
+    }
+  ],
+  "totals": {
+    "quantity": 28,
+    "revenue": "55.05"
+  },
+  "records": {
+    "read": 7,
+    "valid": 7,
+    "invalid": 0
+  }
+}
