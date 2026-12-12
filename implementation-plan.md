@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Version | 1.0 |
-| Implements | `requirements.md` v1.0 (R-01 to R-19, AE-01 to AE-16) |
-| Status | Approved input — git tag `spec-1.0` |
+| Version | 1.0.1 |
+| Implements | `requirements.md` v1.0.1 (R-01 to R-19, AE-01 to AE-16) |
+| Status | Approved input — git tags `spec-1.0` and `spec-1.0.1` |
 | Authors | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda Vega Estévez |
 | Executed by | Antigravity CLI, one step per feature branch; every merge is approved by a human |
 
@@ -55,7 +55,7 @@ Rules that keep these responsibilities apart:
 
 External dependencies:
 - Runtime: Python standard library only (`argparse`, `csv`, `json`, `decimal`, `pathlib`, `dataclasses`, `abc`, `re`).
-- Tests: `pytest`, pinned to an exact version in `requirements-dev.txt` (e.g. `pytest==9.2.0`).
+- Tests: `pytest`, pinned as `pytest==9.2.0` in `requirements-dev.txt`.
 - Docker base image: `python:3.13-slim`.
 - No other packages.
 
@@ -141,6 +141,7 @@ def summarise(records: Iterable[SaleRecord]) -> list[ProductSummary]: ...
 class SalesAnalyser:
     def __init__(self, reader_factory: ReaderFactory) -> None: ...
     def analyse(self, paths: Sequence[str]) -> AnalysisResult: ...
+    # 0. per path: UnreadableFileError if it is not an existing file, checked before reader_for() (R-13 a before b)
     # 1. read every file (an InputFileError propagates before anything is written)
     # 2. validate every record   3. summarise the valid records
 ```
@@ -160,7 +161,7 @@ def prepare_output_dir(output_dir: Path) -> None: ...          # creates parents
 
 # cli.py
 def build_parser() -> argparse.ArgumentParser: ...
-def main(argv: Sequence[str] | None = None) -> int: ...       # returns the exit code
+def main(argv: Sequence[str] | None = None) -> int: ...       # returns the exit code; catches argparse's SystemExit (--help, usage errors) and returns its code
 
 # __main__.py
 raise SystemExit(main())
@@ -272,7 +273,7 @@ Each step is done by the agent on its own feature branch created from `develop`,
 
 ### Step 1 — Skeleton and command-line options
 
-- Build: `sales_analyser/__init__.py` (`__version__ = "1.0.0.dev0"`), `sales_analyser/__main__.py`, and `sales_analyser/cli.py` with `build_parser()` and `main()`. In this step `main()` only parses the options and returns 0. Add `requirements-dev.txt` with an exact `pytest` pin, and the pytest configuration (`pyproject.toml`, section `[tool.pytest.ini_options]`, `testpaths = ["tests"]`).
+- Build: `sales_analyser/__init__.py` (`__version__ = "1.0.0.dev0"`), `sales_analyser/__main__.py`, and `sales_analyser/cli.py` with `build_parser()` and `main()`. In this step `main()` only parses the options and returns 0. Add `requirements-dev.txt` with `pytest==9.2.0`, and the pytest configuration (`pyproject.toml`, section `[tool.pytest.ini_options]`, `testpaths = ["tests"]` and `pythonpath = ["."]`).
 - Tests (`tests/test_cli_options.py`): valid option combinations are parsed; `--format` defaults to `both`; AE-15 a–c exit with code 2.
 - Verify:
   ```
@@ -286,7 +287,7 @@ Each step is done by the agent on its own feature branch created from `develop`,
 ### Step 2 — Data model, errors and record validation
 
 - Build: `models.py` and `errors.py` as in §3, and `validation.py` with `validate_record()`.
-- Tests (`tests/test_validation.py`): one parametrised case per row of requirements §7.1, with CSV-style values (strings) and JSON-style values (`int`, `Decimal`, `str`, `bool`, `None`); a `RawRecord` with `problem` set gives an `InvalidRecord` with that reason; product names are trimmed; `unit_price` is a `Decimal`.
+- Tests (`tests/test_validation.py`): one parametrised case per row of requirements §7.1, with CSV-style values (strings) and JSON-style values (`int`, `Decimal`, `str`, `bool`, `None`), including JSON numbers as `Decimal` (`Decimal('1.20')` valid, `Decimal('1.200')` and `Decimal('1E+3')` invalid); a `RawRecord` with `problem` set gives an `InvalidRecord` with that reason; product names are trimmed; `unit_price` is a `Decimal`.
 - Verify: `python -m pytest -q`; count the cases against the rows of §7.1; `grep -rn "float" sales_analyser/` shows no money handled as `float`.
 
 ### Step 3 — Readers and reader factory
@@ -407,3 +408,4 @@ After `v1.0.0` we add one small requirement:
 | Version | Date | Change | Authors |
 |---|---|---|---|
 | 1.0 | 2026-12-12 | First approved version | Agents-Practice team |
+| 1.0.1 | 2026-12-12 | Answers to the agent's step 0 questions: `SystemExit` in `main()`, order of file checks in the analyser, pytest pin and `pythonpath`, JSON `Decimal` cases (requirements §11) | Agents-Practice team, decisions prepared with Claude |
