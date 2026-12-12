@@ -1,0 +1,195 @@
+Sales Analyser - acceptance checks (requirements.md section 9)
+Date:        2026-12-12T21:49:33
+Mode:        local
+Git:         spec-1.0 on branch develop
+Commit:      eb0ad75ac7e3720e0b5d8d9918be1a17d64f381b
+Checker:     Python 3.14.0 on Windows 11
+Run folder:  acceptance/.runs/20261212-214933-local
+
+[FAIL] AE-01 Valid CSV file
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir acceptance/.runs/20261212-214933-local/ae01  -> exit 1
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 5 records from 1 file(s): 5 valid, 0 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 2 (R-12)
+    x summary.csv was not written in ae01
+    x summary.json was not written in ae01
+[FAIL] AE-02 Valid JSON file
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_valid.json --output-dir acceptance/.runs/20261212-214933-local/ae02  -> exit 1
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 5 records from 1 file(s): 5 valid, 0 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 2 (R-12)
+    x summary.csv was not written in ae02
+    x summary.json was not written in ae02
+[FAIL] AE-03 Several files and different prices
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv acceptance/inputs/sales_extra.json --output-dir acceptance/.runs/20261212-214933-local/ae03  -> exit 1
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 7 records from 2 file(s): 7 valid, 0 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 2 (R-12)
+    x summary.csv was not written in ae03
+    x summary.json was not written in ae03
+[FAIL] AE-04 CSV with invalid records
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_mixed.csv --output-dir acceptance/.runs/20261212-214933-local/ae04  -> exit 1
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 12 records from 1 file(s): 5 valid, 7 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 2 (R-12)
+    x 0 record WARNING lines, expected 7 (R-05)
+        | (empty)
+    x no line 'WARNING <file> line 5: <reason>' for sales_mixed.csv (R-05)
+    x no line 'WARNING <file> line 6: <reason>' for sales_mixed.csv (R-05)
+    x no line 'WARNING <file> line 7: <reason>' for sales_mixed.csv (R-05)
+    x no line 'WARNING <file> line 8: <reason>' for sales_mixed.csv (R-05)
+    x no line 'WARNING <file> line 9: <reason>' for sales_mixed.csv (R-05)
+    x no line 'WARNING <file> line 11: <reason>' for sales_mixed.csv (R-05)
+    x no line 'WARNING <file> line 12: <reason>' for sales_mixed.csv (R-05)
+    x summary.csv was not written in ae04
+    x summary.json was not written in ae04
+[FAIL] AE-05 JSON with invalid records
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_mixed.json --output-dir acceptance/.runs/20261212-214933-local/ae05  -> exit 1
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 10 records from 1 file(s): 3 valid, 7 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 2 (R-12)
+    x 0 record WARNING lines, expected 7 (R-05)
+        | (empty)
+    x no line 'WARNING <file> record 3: <reason>' for sales_mixed.json (R-05)
+    x no line 'WARNING <file> record 4: <reason>' for sales_mixed.json (R-05)
+    x no line 'WARNING <file> record 5: <reason>' for sales_mixed.json (R-05)
+    x no line 'WARNING <file> record 6: <reason>' for sales_mixed.json (R-05)
+    x no line 'WARNING <file> record 7: <reason>' for sales_mixed.json (R-05)
+    x no line 'WARNING <file> record 9: <reason>' for sales_mixed.json (R-05)
+    x no line 'WARNING <file> record 10: <reason>' for sales_mixed.json (R-05)
+    x summary.csv was not written in ae05
+    x summary.json was not written in ae05
+[FAIL] AE-06 UTF-8 with BOM and accents
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_bom.csv --output-dir acceptance/.runs/20261212-214933-local/ae06  -> exit 1
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 2 records from 1 file(s): 2 valid, 0 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 2 (R-12)
+    x summary.csv was not written in ae06
+    x summary.json was not written in ae06
+[FAIL] AE-07 No records
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/header_only.csv --output-dir acceptance/.runs/20261212-214933-local/ae07  -> exit 1
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 0 records from 1 file(s): 0 valid, 0 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 2 (R-12)
+    x standard error lacks the line 'WARNING no valid records' (R-14)
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x summary.csv was not written in ae07
+    x summary.json was not written in ae07
+[FAIL] AE-08 Choosing the output format
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir acceptance/.runs/20261212-214933-local/ae08-csv --format csv  -> exit 1
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir acceptance/.runs/20261212-214933-local/ae08-json --format json  -> exit 1
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 5 records from 1 file(s): 5 valid, 0 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 1 (R-12)
+    x summary.csv was not written in ae08-csv
+    x exit code 1, expected 0
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard output lacks the line 'Read 5 records from 1 file(s): 5 valid, 0 invalid.' (R-12)
+        | (empty)
+    x 0 'Wrote' lines on standard output, expected 1 (R-12)
+    x summary.json was not written in ae08-json
+[FAIL] AE-09 Unsupported format
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales.xml --output-dir acceptance/.runs/20261212-214933-local/ae09  -> exit 1
+    x no ERROR line containing ['sales.xml', '.xml', '.csv', '.json'] (R-13)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+[FAIL] AE-10 Malformed JSON
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/malformed.json --output-dir acceptance/.runs/20261212-214933-local/ae10a  -> exit 1
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/not_a_list.json --output-dir acceptance/.runs/20261212-214933-local/ae10b  -> exit 1
+    x no ERROR line containing ['malformed.json'] (R-13)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x no ERROR line containing ['not_a_list.json'] (R-13)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+[FAIL] AE-11 CSV without the required columns
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/semicolon.csv --output-dir acceptance/.runs/20261212-214933-local/ae11  -> exit 1
+    x no ERROR line containing ['semicolon.csv', 'quantity', 'unit_price'] (R-13)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+[FAIL] AE-12 File not in UTF-8
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/latin1.csv --output-dir acceptance/.runs/20261212-214933-local/ae12  -> exit 1
+    x no ERROR line naming latin1.csv and mentioning UTF-8 (R-13 c)
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+[FAIL] AE-13 Missing input file
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/does_not_exist.csv --output-dir acceptance/.runs/20261212-214933-local/ae13  -> exit 1
+    x no ERROR line containing ['does_not_exist.csv'] (R-13)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+[FAIL] AE-14 All-or-nothing with several files
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv acceptance/inputs/malformed.json --output-dir acceptance/.runs/20261212-214933-local/ae14  -> exit 1
+    x no ERROR line containing ['malformed.json'] (R-13)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+[FAIL] AE-15 Usage errors
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser  -> exit 1
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir acceptance/.runs/20261212-214933-local/ae15 --format xml  -> exit 1
+    $ C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv  -> exit 1
+    x exit code 1, expected 2
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard error does not contain 'usage' (R-15)
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x exit code 1, expected 2
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard error does not contain 'usage' (R-15)
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x exit code 1, expected 2
+      stdout:
+        | (empty)
+      stderr:
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+    x standard error does not contain 'usage' (R-15)
+        | C:\Users\Amand\AppData\Local\Programs\Python\Python314\python.exe: No module named sales_analyser
+[SKIP] AE-16 Docker: help, tests in the container, outputs kept on the host
+    skipped: only with --image
+
+Total: 0 passed, 15 failed, 1 skipped.
