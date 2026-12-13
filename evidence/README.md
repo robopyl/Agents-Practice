@@ -40,3 +40,8 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 | E-04 | 2026-12-12 | TOOL | `git/review-step-01.diff` | step 1 | Diff reviewed before the merge |
 | E-05 | 2026-12-12 | CHECK | `tests/step-01-review.txt` | R-11, R-15 | Independent run: 11 passed; exit codes 0 and 2 |
 | E-06 | 2026-12-12 | TOOL | `git/after-step-01.txt` | GitFlow | History after the step 1 merge, including the back-merge of `main` |
+| E-07 | 2026-12-13 | CLAIM, TOOL, CHECK | `prompts/step-02-validation.md` | R-04 to R-06 | Step 2: review, feedback prompt, fix cycle, approval |
+| E-08 | 2026-12-13 | CHECK | `findings/F-01-large-numbers.md` | R-04, R-07, R-16 | Very large numbers crashed validation; fixed after requirements 1.0.2 |
+| E-09 | 2026-12-13 | CHECK | `tests/step-02-review.txt` | R-04 | Before and after: exceptions on e3fa5cc, invalid records on 314473c |
+| E-10 | 2026-12-13 | TOOL | `git/review-step-02.diff` | step 2 | Diff reviewed before the merge |
+| E-11 | 2026-12-13 | TOOL | `git/after-step-02.txt` | GitFlow | History after the step 2 merge |

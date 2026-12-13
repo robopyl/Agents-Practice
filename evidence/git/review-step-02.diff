@@ -1,0 +1,758 @@
+diff --git a/implementation-plan.md b/implementation-plan.md
+index 45555af..8d9867e 100644
+--- a/implementation-plan.md
++++ b/implementation-plan.md
+@@ -2,9 +2,9 @@
+ 
+ | | |
+ |---|---|
+-| Version | 1.0.1 |
+-| Implements | `requirements.md` v1.0.1 (R-01 to R-19, AE-01 to AE-16) |
+-| Status | Approved input — git tags `spec-1.0` and `spec-1.0.1` |
++| Version | 1.0.2 |
++| Implements | `requirements.md` v1.0.2 (R-01 to R-19, AE-01 to AE-16) |
++| Status | Approved input — git tags `spec-1.0`, `spec-1.0.1` and `spec-1.0.2` |
+ | Authors | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda, Ezequiel |
+ | Executed by | Antigravity CLI, one step per feature branch; every merge is approved by a human |
+ 
+@@ -409,3 +409,4 @@ After `v1.0.0` we add one small requirement:
+ |---|---|---|---|
+ | 1.0 | 2026-12-12 | First approved version | Agents-Practice team |
+ | 1.0.1 | 2026-12-12 | Answers to the agent's step 0 questions: `SystemExit` in `main()`, order of file checks in the analyser, pytest pin and `pythonpath`, JSON `Decimal` cases (requirements §11) | Agents-Practice team, decisions prepared with Claude |
++| 1.0.2 | 2026-12-12 | Upper limits for `quantity` and `unit_price`, checked in `validation.py` before any `Decimal` rounding (requirements §11, decision 11) | Agents-Practice team |
+diff --git a/requirements.md b/requirements.md
+index 97a1d13..66c0850 100644
+--- a/requirements.md
++++ b/requirements.md
+@@ -2,10 +2,10 @@
+ 
+ | | |
+ |---|---|
+-| Version | 1.0.1 |
++| Version | 1.0.2 |
+ | Status | Approved input for the Agents Practice (HPI, Unit 3) |
+ | Authors and approvers | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda, Ezequiel |
+-| Approved on | 2026-12-12 — git tags `spec-1.0` and `spec-1.0.1` |
++| Approved on | 2026-12-12 — git tags `spec-1.0`, `spec-1.0.1` and `spec-1.0.2` |
+ | Implemented by | Antigravity CLI (coding agent), following `implementation-plan.md` v1.0 |
+ 
+ ## 1. Purpose
+@@ -57,10 +57,10 @@ A line whose number of fields differs from the number of header columns is an in
+ 
+ **R-04 Record validation.** A record is valid only if all three fields are valid. The tables in §7 are part of this requirement.
+ - `product`: text. After removing leading and trailing whitespace it has at least one character. In JSON it must be a string.
+-- `quantity`: a whole number of at least 1, written with digits only; spaces around a text value are ignored. In JSON it is an integer number (`3`) or a string of digits (`"3"`); booleans, numbers written with a decimal point (`2.5`, `2.0`), `null` and other types are invalid.
+-- `unit_price`: an amount of at least 0, written as digits with an optional decimal point followed by one or two digits (`3`, `0.5`, `1.20`); spaces around a text value are ignored. In JSON it is a number or a string of that form; booleans, `null` and other types are invalid. Signs, currency symbols, thousands separators, decimal commas and exponents (`1e3`) are invalid. A JSON number is judged by its exact decimal value: at most two decimal places (`1.200` and `2.255` are invalid) and no positive exponent (`1e3` is invalid); other exponent forms such as `1.5e-1` are out of scope.
++- `quantity`: a whole number from 1 to 1000000, written with digits only; spaces around a text value are ignored. In JSON it is an integer number (`3`) or a string of digits (`"3"`); booleans, numbers written with a decimal point (`2.5`, `2.0`), `null` and other types are invalid.
++- `unit_price`: an amount from 0 to 999999.99, written as digits with an optional decimal point followed by one or two digits (`3`, `0.5`, `1.20`); spaces around a text value are ignored. In JSON it is a number or a string of that form; booleans, `null` and other types are invalid. Signs, currency symbols, thousands separators, decimal commas and exponents (`1e3`) are invalid. A JSON number is judged by its exact decimal value: at most two decimal places (`1.200` and `2.255` are invalid) and no positive exponent (`1e3` is invalid); other exponent forms such as `1.5e-1` are out of scope.
+ 
+-A missing field (CSV) or missing key (JSON) makes the record invalid.
++A missing field (CSV) or missing key (JSON) makes the record invalid. A value above the upper limit makes the record invalid and never causes a crash; the limits keep every calculation exact.
+ 
+ **R-05 Reporting invalid records.** Invalid records are skipped and contribute to no total. For each one, the tool writes one line to standard error:
+ 
+@@ -152,6 +152,8 @@ All input files are read and checked before any summary is written, and the outp
+ | quantity | `3`, `03`, or `3` with spaces around it | yes | 3 |
+ | quantity | JSON `3`, JSON `"3"` | yes | 3 |
+ | quantity | `0`, `-2` | no | must be a whole number of at least 1 |
++| quantity | `1000000` | yes | 1000000 |
++| quantity | `1000001`, a number with 40 digits | no | must be at most 1000000 |
+ | quantity | `2.5`, JSON `2.0` | no | must be a whole number without decimal point |
+ | quantity | `abc`, empty | no | not a whole number |
+ | quantity | JSON `true`, JSON `null` | no | not a whole number |
+@@ -160,6 +162,8 @@ All input files are read and checked before any summary is written, and the outp
+ | unit_price | JSON `1.200`, JSON `1e3` | no | more than two decimals; exponent not allowed |
+ | unit_price | `-7.95` | no | must be at least 0 |
+ | unit_price | `+1.20`, `-0` | no | not a plain decimal amount (signs are not allowed) |
++| unit_price | `999999.99` | yes | 999999.99 |
++| unit_price | `1000000.00`, an amount with 31 digits (text or JSON number) | no | must be at most 999999.99 |
+ | unit_price | `2.255` | no | more than two decimals |
+ | unit_price | `"1,20"` (decimal comma) | no | not a plain decimal amount |
+ | unit_price | `€1.20`, `1e3`, `abc`, empty | no | not a plain decimal amount |
+@@ -493,6 +497,7 @@ Ambiguities raised by the coding agent or by the team, and the decision taken, a
+ | 8 | Agent, step 0 | AE-06 said "not `Bolígrafo`" with the same word twice. | Typo fixed: the second form is the escape `Bol\u00edgrafo` (AE-06). | 1.0.1 |
+ | 9 | Agent, step 0 | `main()` returns an int, but argparse raises `SystemExit`. | `main()` catches the `SystemExit` raised by argparse and returns its code (plan §3). | 1.0.1 |
+ | 10 | Agent, step 0 | Exact pytest pin, and `pythonpath` in `pyproject.toml`? | `pytest==9.2.0` and `pythonpath = ["."]` (plan §2 and step 1). | 1.0.1 |
++| 11 | Our review, step 2 | A `unit_price` with more than 28 significant digits made validation raise `decimal.InvalidOperation` (a traceback), and a `quantity` with 40 digits was accepted, which would make revenue inexact. | Upper limits: `quantity` at most 1000000 and `unit_price` at most 999999.99; larger values are invalid records (R-04, §7.1). | 1.0.2 |
+ 
+ ## 12. Revision history
+ 
+@@ -500,3 +505,4 @@ Ambiguities raised by the coding agent or by the team, and the decision taken, a
+ |---|---|---|---|
+ | 1.0 | 2026-12-12 | First approved version | Agents-Practice team |
+ | 1.0.1 | 2026-12-12 | Answers to the agent's step 0 questions (§11): JSON numbers, signs and leading zeros, missing-field reason, CSV header and parse errors, order of file checks, `Wrote` paths and output folder timing, warnings when no record is valid, AE-06 typo | Agents-Practice team, decisions prepared with Claude |
++| 1.0.2 | 2026-12-12 | Upper limits for `quantity` and `unit_price` (§11, decision 11) | Agents-Practice team, found in the step 2 review prepared with Claude |
+diff --git a/sales_analyser/errors.py b/sales_analyser/errors.py
+new file mode 100644
+index 0000000..e8cf875
+--- /dev/null
++++ b/sales_analyser/errors.py
+@@ -0,0 +1,37 @@
++"""Exception types for file-level and output errors (R-13)."""
++
++from __future__ import annotations
++
++
++class SalesAnalyserError(Exception):
++    """Base error for expected file-level or output failures."""
++
++
++class InputFileError(SalesAnalyserError):
++    """Error tied to a specific input file path."""
++
++    def __init__(self, path: str, reason: str) -> None:
++        self.path = path
++        self.reason = reason
++        super().__init__(f"{path}: {reason}")
++
++
++class UnreadableFileError(InputFileError):
++    """Raised when an input file does not exist or cannot be read (R-13 a)."""
++
++
++class UnsupportedFormatError(InputFileError):
++    """Raised when an input file extension is not supported (R-13 b)."""
++
++
++class MalformedFileError(InputFileError):
++    """Raised when an input file is invalid UTF-8 or malformed (R-13 c, d)."""
++
++
++class OutputError(SalesAnalyserError):
++    """Raised when the output folder or a summary file cannot be written (R-13)."""
++
++    def __init__(self, path: str, reason: str) -> None:
++        self.path = path
++        self.reason = reason
++        super().__init__(f"{path}: {reason}")
+diff --git a/sales_analyser/models.py b/sales_analyser/models.py
+new file mode 100644
+index 0000000..e3fc450
+--- /dev/null
++++ b/sales_analyser/models.py
+@@ -0,0 +1,68 @@
++"""Data models passed between pipeline stages."""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from decimal import Decimal
++
++
++@dataclass(frozen=True)
++class RawRecord:
++    """One unvalidated record read from an input file."""
++
++    source: str
++    location: str
++    values: dict[str, object] | None
++    problem: str | None = None
++
++
++@dataclass(frozen=True)
++class SaleRecord:
++    """A validated sale record."""
++
++    product: str
++    quantity: int
++    unit_price: Decimal
++
++
++@dataclass(frozen=True)
++class InvalidRecord:
++    """A rejected record with its source location and rejection reason."""
++
++    source: str
++    location: str
++    reason: str
++
++
++@dataclass(frozen=True)
++class ProductSummary:
++    """Aggregated quantity and revenue for a single product."""
++
++    product: str
++    quantity: int
++    revenue: Decimal
++
++
++@dataclass(frozen=True)
++class AnalysisResult:
++    """Complete result of analysing one or more input files."""
++
++    products: list[ProductSummary]
++    invalid_records: list[InvalidRecord]
++    records_read: int
++    files_read: int
++
++    @property
++    def records_valid(self) -> int:
++        """Number of valid records processed."""
++        return self.records_read - len(self.invalid_records)
++
++    @property
++    def total_quantity(self) -> int:
++        """Sum of quantities across all product summaries."""
++        return sum(product.quantity for product in self.products)
++
++    @property
++    def total_revenue(self) -> Decimal:
++        """Sum of revenues across all product summaries."""
++        return sum((product.revenue for product in self.products), Decimal("0.00"))
+diff --git a/sales_analyser/validation.py b/sales_analyser/validation.py
+new file mode 100644
+index 0000000..4483bbb
+--- /dev/null
++++ b/sales_analyser/validation.py
+@@ -0,0 +1,152 @@
++"""Field-level validation rules for raw sale records (R-04 to R-06)."""
++
++from __future__ import annotations
++
++import re
++from collections.abc import Callable
++from decimal import Decimal
++from typing import TypeVar
++
++from sales_analyser.models import InvalidRecord, RawRecord, SaleRecord
++
++_T = TypeVar("_T")
++
++_TWO_DECIMALS = Decimal("0.01")
++_MAX_QUANTITY = 1_000_000
++_MAX_QUANTITY_DIGITS = 7
++_MAX_UNIT_PRICE = Decimal("999999.99")
++_MAX_UNIT_PRICE_INT_DIGITS = 6
++_PLAIN_DECIMAL_RE = re.compile(r"[0-9]+(?:\.[0-9]{1,2})?")
++_DIGITS_RE = re.compile(r"[0-9]+")
++_NEGATIVE_INT_RE = re.compile(r"-[0-9]+")
++_DECIMAL_STR_RE = re.compile(r"[+-]?(?:[0-9]+\.[0-9]*|\.[0-9]+)")
++_NEGATIVE_DECIMAL_RE = re.compile(r"-[0-9]+(?:\.[0-9]+)?")
++_PLUS_DECIMAL_RE = re.compile(r"\+[0-9]+(?:\.[0-9]+)?")
++_TOO_MANY_DECIMALS_RE = re.compile(r"[0-9]+\.[0-9]{3,}")
++
++
++def _validate_product(value: object) -> tuple[str | None, str | None]:
++    if not isinstance(value, str):
++        return None, "product must be text"
++    trimmed = value.strip()
++    if not trimmed:
++        return None, "product is empty"
++    return trimmed, None
++
++
++def _validate_quantity(value: object) -> tuple[int | None, str | None]:
++    if isinstance(value, bool):
++        return None, "quantity is not a whole number"
++    if isinstance(value, int):
++        if value < 1:
++            return None, "quantity must be a whole number of at least 1"
++        if value > _MAX_QUANTITY:
++            return None, f"quantity must be at most {_MAX_QUANTITY}"
++        return value, None
++    if isinstance(value, Decimal):
++        return None, "quantity must be a whole number without decimal point"
++    if isinstance(value, str):
++        text = value.strip()
++        if _DIGITS_RE.fullmatch(text):
++            significant = text.lstrip("0")
++            if not significant:
++                return None, "quantity must be a whole number of at least 1"
++            if len(significant) > _MAX_QUANTITY_DIGITS:
++                return None, f"quantity must be at most {_MAX_QUANTITY}"
++            quantity = int(significant)
++            if quantity > _MAX_QUANTITY:
++                return None, f"quantity must be at most {_MAX_QUANTITY}"
++            return quantity, None
++        if _NEGATIVE_INT_RE.fullmatch(text):
++            return None, "quantity must be a whole number of at least 1"
++        if _DECIMAL_STR_RE.fullmatch(text):
++            return None, "quantity must be a whole number without decimal point"
++        return None, "quantity is not a whole number"
++    return None, "quantity is not a whole number"
++
++
++def _validate_decimal_unit_price(value: Decimal) -> tuple[Decimal | None, str | None]:
++    if not value.is_finite():
++        return None, "unit_price is not a plain decimal amount"
++    if value < 0:
++        return None, "unit_price must be at least 0"
++    if value.is_signed():
++        return None, "unit_price is not a plain decimal amount (signs are not allowed)"
++    exponent = value.as_tuple().exponent
++    if not isinstance(exponent, int):
++        return None, "unit_price is not a plain decimal amount"
++    if exponent > 0:
++        return None, "unit_price exponent is not allowed"
++    if exponent < -2:
++        return None, "unit_price has more than two decimals"
++    if value > _MAX_UNIT_PRICE:
++        return None, f"unit_price must be at most {_MAX_UNIT_PRICE}"
++    return value.quantize(_TWO_DECIMALS), None
++
++
++def _validate_unit_price(value: object) -> tuple[Decimal | None, str | None]:
++    if isinstance(value, bool):
++        return None, "unit_price is not a plain decimal amount"
++    if isinstance(value, int):
++        if value < 0:
++            return None, "unit_price must be at least 0"
++        if value > _MAX_UNIT_PRICE:
++            return None, f"unit_price must be at most {_MAX_UNIT_PRICE}"
++        return Decimal(value).quantize(_TWO_DECIMALS), None
++    if isinstance(value, Decimal):
++        return _validate_decimal_unit_price(value)
++    if isinstance(value, str):
++        text = value.strip()
++        if _PLAIN_DECIMAL_RE.fullmatch(text):
++            int_part, *rest = text.split(".", 1)
++            significant_int = int_part.lstrip("0")
++            if len(significant_int) > _MAX_UNIT_PRICE_INT_DIGITS:
++                return None, f"unit_price must be at most {_MAX_UNIT_PRICE}"
++            normalized = (significant_int or "0") + (f".{rest[0]}" if rest else "")
++            return Decimal(normalized).quantize(_TWO_DECIMALS), None
++        if _NEGATIVE_DECIMAL_RE.fullmatch(text):
++            if Decimal(text) < 0:
++                return None, "unit_price must be at least 0"
++            return None, "unit_price is not a plain decimal amount (signs are not allowed)"
++        if _PLUS_DECIMAL_RE.fullmatch(text):
++            return None, "unit_price is not a plain decimal amount (signs are not allowed)"
++        if _TOO_MANY_DECIMALS_RE.fullmatch(text):
++            return None, "unit_price has more than two decimals"
++        return None, "unit_price is not a plain decimal amount"
++    return None, "unit_price is not a plain decimal amount"
++
++
++def _extract_field(
++    raw: RawRecord,
++    values: dict[str, object],
++    field: str,
++    validator: Callable[[object], tuple[_T | None, str | None]],
++) -> _T | InvalidRecord:
++    if field not in values:
++        return InvalidRecord(source=raw.source, location=raw.location, reason=f"{field} is missing")
++    parsed, error = validator(values[field])
++    if error is not None or parsed is None:
++        return InvalidRecord(source=raw.source, location=raw.location, reason=error or f"{field} is invalid")
++    return parsed
++
++
++def validate_record(raw: RawRecord) -> SaleRecord | InvalidRecord:
++    """Validate one raw record and return a SaleRecord or InvalidRecord."""
++    if raw.problem is not None:
++        return InvalidRecord(source=raw.source, location=raw.location, reason=raw.problem)
++    if raw.values is None:
++        return InvalidRecord(source=raw.source, location=raw.location, reason="invalid record")
++
++    product = _extract_field(raw, raw.values, "product", _validate_product)
++    if isinstance(product, InvalidRecord):
++        return product
++
++    quantity = _extract_field(raw, raw.values, "quantity", _validate_quantity)
++    if isinstance(quantity, InvalidRecord):
++        return quantity
++
++    unit_price = _extract_field(raw, raw.values, "unit_price", _validate_unit_price)
++    if isinstance(unit_price, InvalidRecord):
++        return unit_price
++
++    return SaleRecord(product=product, quantity=quantity, unit_price=unit_price)
+diff --git a/tests/test_validation.py b/tests/test_validation.py
+new file mode 100644
+index 0000000..8342bdd
+--- /dev/null
++++ b/tests/test_validation.py
+@@ -0,0 +1,393 @@
++"""Tests for models, errors, and record validation (step 2, R-04 to R-06, §7.1)."""
++
++from __future__ import annotations
++
++from decimal import Decimal
++
++import pytest
++
++from sales_analyser.errors import (
++    InputFileError,
++    MalformedFileError,
++    OutputError,
++    SalesAnalyserError,
++    UnreadableFileError,
++    UnsupportedFormatError,
++)
++from sales_analyser.models import (
++    AnalysisResult,
++    InvalidRecord,
++    ProductSummary,
++    RawRecord,
++    SaleRecord,
++)
++from sales_analyser.validation import validate_record
++
++
++def _base_values(**overrides: object) -> dict[str, object]:
++    values: dict[str, object] = {
++        "product": "Pen",
++        "quantity": "1",
++        "unit_price": "1.00",
++    }
++    values.update(overrides)
++    return values
++
++
++# One parametrised case per row of requirements.md §7.1 (26 rows).
++SECTION_7_1_CASES = [
++    pytest.param(
++        [_base_values(product="Pen")],
++        True,
++        [SaleRecord(product="Pen", quantity=1, unit_price=Decimal("1.00"))],
++        id="row-01-product-plain",
++    ),
++    pytest.param(
++        [_base_values(product="  Pen  ")],
++        True,
++        [SaleRecord(product="Pen", quantity=1, unit_price=Decimal("1.00"))],
++        id="row-02-product-trimmed",
++    ),
++    pytest.param(
++        [_base_values(product="Stapler, heavy duty")],
++        True,
++        [SaleRecord(product="Stapler, heavy duty", quantity=1, unit_price=Decimal("1.00"))],
++        id="row-03-product-comma",
++    ),
++    pytest.param(
++        [_base_values(product="Bolígrafo")],
++        True,
++        [SaleRecord(product="Bolígrafo", quantity=1, unit_price=Decimal("1.00"))],
++        id="row-04-product-non-ascii",
++    ),
++    pytest.param(
++        [_base_values(product=""), _base_values(product="   ")],
++        False,
++        ["product", "empty"],
++        id="row-05-product-empty",
++    ),
++    pytest.param(
++        [_base_values(product=42)],
++        False,
++        ["product", "text"],
++        id="row-06-product-json-number",
++    ),
++    pytest.param(
++        [
++            _base_values(quantity="3"),
++            _base_values(quantity="03"),
++            _base_values(quantity=" 3 "),
++        ],
++        True,
++        [
++            SaleRecord(product="Pen", quantity=3, unit_price=Decimal("1.00")),
++            SaleRecord(product="Pen", quantity=3, unit_price=Decimal("1.00")),
++            SaleRecord(product="Pen", quantity=3, unit_price=Decimal("1.00")),
++        ],
++        id="row-07-quantity-csv-strings",
++    ),
++    pytest.param(
++        [_base_values(quantity=3), _base_values(quantity="3")],
++        True,
++        [
++            SaleRecord(product="Pen", quantity=3, unit_price=Decimal("1.00")),
++            SaleRecord(product="Pen", quantity=3, unit_price=Decimal("1.00")),
++        ],
++        id="row-08-quantity-json-int-and-str",
++    ),
++    pytest.param(
++        [
++            _base_values(quantity="0"),
++            _base_values(quantity="-2"),
++            _base_values(quantity=0),
++            _base_values(quantity=-2),
++        ],
++        False,
++        ["quantity", "at least 1"],
++        id="row-09-quantity-zero-or-negative",
++    ),
++    pytest.param(
++        [_base_values(quantity="1000000"), _base_values(quantity=1000000)],
++        True,
++        [
++            SaleRecord(product="Pen", quantity=1000000, unit_price=Decimal("1.00")),
++            SaleRecord(product="Pen", quantity=1000000, unit_price=Decimal("1.00")),
++        ],
++        id="row-10-quantity-max-valid",
++    ),
++    pytest.param(
++        [
++            _base_values(quantity="1000001"),
++            _base_values(quantity=1000001),
++            _base_values(quantity="1" + "0" * 39),
++            _base_values(quantity=10**39),
++        ],
++        False,
++        ["quantity", "at most 1000000"],
++        id="row-11-quantity-above-max",
++    ),
++    pytest.param(
++        [_base_values(quantity="2.5"), _base_values(quantity=Decimal("2.0"))],
++        False,
++        ["quantity", "decimal"],
++        id="row-12-quantity-decimal-point",
++    ),
++    pytest.param(
++        [_base_values(quantity="abc"), _base_values(quantity="")],
++        False,
++        ["quantity", "whole number"],
++        id="row-13-quantity-non-numeric-or-empty",
++    ),
++    pytest.param(
++        [_base_values(quantity=True), _base_values(quantity=None)],
++        False,
++        ["quantity", "whole number"],
++        id="row-14-quantity-json-bool-null",
++    ),
++    pytest.param(
++        [
++            _base_values(unit_price="1.20"),
++            _base_values(unit_price="7.95"),
++            _base_values(unit_price="0.5"),
++            _base_values(unit_price="3"),
++            _base_values(unit_price="0"),
++            _base_values(unit_price="03.50"),
++        ],
++        True,
++        [
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("1.20")),
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("7.95")),
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("0.50")),
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("3.00")),
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("0.00")),
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("3.50")),
++        ],
++        id="row-15-unit-price-valid-strings",
++    ),
++    pytest.param(
++        [
++            _base_values(unit_price=Decimal("1.20")),
++            _base_values(unit_price="1.20"),
++        ],
++        True,
++        [
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("1.20")),
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("1.20")),
++        ],
++        id="row-16-unit-price-json-decimal-and-str",
++    ),
++    pytest.param(
++        [
++            _base_values(unit_price=Decimal("1.200")),
++            _base_values(unit_price=Decimal("1E+3")),
++        ],
++        False,
++        ["unit_price"],
++        id="row-17-unit-price-json-three-decimals-or-exponent",
++    ),
++    pytest.param(
++        [
++            _base_values(unit_price="-7.95"),
++            _base_values(unit_price=Decimal("-7.95")),
++        ],
++        False,
++        ["unit_price", "at least 0"],
++        id="row-18-unit-price-negative",
++    ),
++    pytest.param(
++        [
++            _base_values(unit_price="+1.20"),
++            _base_values(unit_price="-0"),
++            _base_values(unit_price=Decimal("-0")),
++        ],
++        False,
++        ["unit_price", "not a plain decimal amount"],
++        id="row-19-unit-price-explicit-signs",
++    ),
++    pytest.param(
++        [
++            _base_values(unit_price="999999.99"),
++            _base_values(unit_price=Decimal("999999.99")),
++        ],
++        True,
++        [
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("999999.99")),
++            SaleRecord(product="Pen", quantity=1, unit_price=Decimal("999999.99")),
++        ],
++        id="row-20-unit-price-max-valid",
++    ),
++    pytest.param(
++        [
++            _base_values(unit_price="1000000.00"),
++            _base_values(unit_price=Decimal("1000000.00")),
++            _base_values(unit_price="1234567890123456789012345678.99"),
++            _base_values(unit_price=Decimal("1234567890123456789012345678.99")),
++        ],
++        False,
++        ["unit_price", "at most 999999.99"],
++        id="row-21-unit-price-above-max",
++    ),
++    pytest.param(
++        [_base_values(unit_price="2.255")],
++        False,
++        ["unit_price", "two decimals"],
++        id="row-22-unit-price-three-decimals-str",
++    ),
++    pytest.param(
++        [_base_values(unit_price="1,20")],
++        False,
++        ["unit_price", "not a plain decimal amount"],
++        id="row-23-unit-price-decimal-comma",
++    ),
++    pytest.param(
++        [
++            _base_values(unit_price="€1.20"),
++            _base_values(unit_price="1e3"),
++            _base_values(unit_price="abc"),
++            _base_values(unit_price=""),
++        ],
++        False,
++        ["unit_price", "not a plain decimal amount"],
++        id="row-24-unit-price-currency-exponent-text-empty",
++    ),
++    pytest.param(
++        [_base_values(unit_price=True), _base_values(unit_price=None)],
++        False,
++        ["unit_price", "not a plain decimal amount"],
++        id="row-25-unit-price-json-bool-null",
++    ),
++    pytest.param(
++        [
++            {"quantity": 1, "unit_price": "1.00"},
++            {"product": "Pen", "unit_price": "1.00"},
++            {"product": "Pen", "quantity": 1},
++        ],
++        False,
++        ["missing"],
++        id="row-26-missing-field-or-key",
++    ),
++]
++
++
++@pytest.mark.parametrize(("inputs", "is_valid", "expected"), SECTION_7_1_CASES)
++def test_section_7_1_field_validation(
++    inputs: list[dict[str, object]],
++    is_valid: bool,
++    expected: object,
++) -> None:
++    if is_valid:
++        assert isinstance(expected, list)
++        for values, expected_record in zip(inputs, expected, strict=True):
++            result = validate_record(RawRecord(source="sales.csv", location="line 2", values=values))
++            assert result == expected_record
++            assert isinstance(result, SaleRecord)
++            assert isinstance(result.unit_price, Decimal)
++    else:
++        assert isinstance(expected, list)
++        for values in inputs:
++            result = validate_record(RawRecord(source="sales.json", location="record 1", values=values))
++            assert isinstance(result, InvalidRecord)
++            assert result.source == "sales.json"
++            assert result.location == "record 1"
++            for fragment in expected:
++                assert fragment in result.reason.lower()
++
++
++def test_missing_field_names_the_specific_field() -> None:
++    missing_unit_price = validate_record(
++        RawRecord(source="sales.json", location="record 6", values={"product": "Marker", "quantity": 3})
++    )
++    assert isinstance(missing_unit_price, InvalidRecord)
++    assert "unit_price" in missing_unit_price.reason
++    assert "missing" in missing_unit_price.reason
++
++    missing_quantity = validate_record(
++        RawRecord(source="sales.json", location="record 2", values={"product": "Marker", "unit_price": "1.00"})
++    )
++    assert isinstance(missing_quantity, InvalidRecord)
++    assert "quantity" in missing_quantity.reason
++
++    missing_product = validate_record(
++        RawRecord(source="sales.json", location="record 3", values={"quantity": 1, "unit_price": "1.00"})
++    )
++    assert isinstance(missing_product, InvalidRecord)
++    assert "product" in missing_product.reason
++
++
++@pytest.mark.parametrize("problem", ["wrong number of fields", "not an object"])
++def test_raw_record_with_problem_becomes_invalid_record(problem: str) -> None:
++    raw = RawRecord(source="sales.csv", location="line 12", values=None, problem=problem)
++    result = validate_record(raw)
++    assert result == InvalidRecord(source="sales.csv", location="line 12", reason=problem)
++
++
++def test_multiple_invalid_fields_report_first_in_order() -> None:
++    raw = RawRecord(
++        source="sales.csv",
++        location="line 4",
++        values={"product": "", "quantity": "0", "unit_price": "-1.00"},
++    )
++    result = validate_record(raw)
++    assert isinstance(result, InvalidRecord)
++    assert "product" in result.reason
++
++    raw_qty_first = RawRecord(
++        source="sales.csv",
++        location="line 5",
++        values={"product": "Pen", "quantity": "0", "unit_price": "-1.00"},
++    )
++    result_qty = validate_record(raw_qty_first)
++    assert isinstance(result_qty, InvalidRecord)
++    assert "quantity" in result_qty.reason
++
++
++def test_analysis_result_properties() -> None:
++    result = AnalysisResult(
++        products=[
++            ProductSummary(product="Notebook", quantity=5, revenue=Decimal("17.50")),
++            ProductSummary(product="Pen", quantity=13, revenue=Decimal("15.60")),
++            ProductSummary(product="Stapler, heavy duty", quantity=1, revenue=Decimal("7.95")),
++        ],
++        invalid_records=[InvalidRecord(source="a.csv", location="line 2", reason="product is empty")],
++        records_read=6,
++        files_read=1,
++    )
++    assert result.records_valid == 5
++    assert result.total_quantity == 19
++    assert result.total_revenue == Decimal("41.05")
++
++    empty = AnalysisResult(products=[], invalid_records=[], records_read=0, files_read=1)
++    assert empty.records_valid == 0
++    assert empty.total_quantity == 0
++    assert empty.total_revenue == Decimal("0.00")
++
++
++def test_error_hierarchy_and_messages() -> None:
++    unreadable = UnreadableFileError("missing.csv", "no such file")
++    unsupported = UnsupportedFormatError("sales.xml", "unsupported extension '.xml'")
++    malformed = MalformedFileError("bad.json", "invalid JSON")
++    output_err = OutputError("out/dir", "permission denied")
++
++    assert isinstance(unreadable, InputFileError)
++    assert isinstance(unsupported, InputFileError)
++    assert isinstance(malformed, InputFileError)
++    assert isinstance(unreadable, SalesAnalyserError)
++    assert isinstance(output_err, SalesAnalyserError)
++    assert str(unreadable) == "missing.csv: no such file"
++    assert str(output_err) == "out/dir: permission denied"
++
++
++@pytest.mark.parametrize(
++    "amount",
++    [
++        pytest.param("1234567890123456789012345678.99", id="csv-text-31-digits"),
++        pytest.param(Decimal("1234567890123456789012345678.99"), id="json-decimal-31-digits"),
++    ],
++)
++def test_thirty_one_digit_unit_price_rejected_without_crash(amount: object) -> None:
++    result = validate_record(
++        RawRecord(source="sales.csv", location="line 2", values=_base_values(unit_price=amount))
++    )
++    assert isinstance(result, InvalidRecord)
++    assert "unit_price" in result.reason
++    assert "999999.99" in result.reason

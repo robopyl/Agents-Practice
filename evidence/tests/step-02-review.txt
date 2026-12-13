@@ -1,0 +1,27 @@
+Step 2 review run by Claude for the team (CHECK), 2026-12-13 00:01 UTC, Linux VM on the team's Windows machine, Python 3.10.12, pytest 9.2.0
+
+== Before the fix: feature/02-validation at e3fa5cc
+$ python -m pytest -q
+39 passed in 0.07s
+$ python adversarial.py   (values outside the step 2 tests)
+  unit_price, 31 digits, CSV text      -> EXCEPTION decimal.InvalidOperation
+  unit_price, 31 digits, JSON Decimal  -> EXCEPTION decimal.InvalidOperation
+  unit_price, 1000 digits, text        -> EXCEPTION decimal.InvalidOperation
+  unit_price 999999.99                 -> SaleRecord: 1 x 999999.99
+  unit_price 1000000.00                -> SaleRecord: 1 x 1000000.00
+  quantity 1000000                     -> SaleRecord: 1000000 x 1.20
+  quantity 1000001                     -> SaleRecord: 1000001 x 1.20
+  quantity, 40 digits, text            -> SaleRecord: 1111111111111111111111111111111111111111 x 1.20
+
+== After the fix: feature/02-validation at 314473c
+$ python -m pytest -q
+45 passed in 0.11s
+$ python adversarial.py
+  unit_price, 31 digits, CSV text      -> InvalidRecord: unit_price must be at most 999999.99
+  unit_price, 31 digits, JSON Decimal  -> InvalidRecord: unit_price must be at most 999999.99
+  unit_price, 1000 digits, text        -> InvalidRecord: unit_price must be at most 999999.99
+  unit_price 999999.99                 -> SaleRecord: 1 x 999999.99
+  unit_price 1000000.00                -> InvalidRecord: unit_price must be at most 999999.99
+  quantity 1000000                     -> SaleRecord: 1000000 x 1.20
+  quantity 1000001                     -> InvalidRecord: quantity must be at most 1000000
+  quantity, 40 digits, text            -> InvalidRecord: quantity must be at most 1000000
