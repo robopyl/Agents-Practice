@@ -64,3 +64,9 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 | E-28 | 2026-12-13 | CHECK | `tests/step-06-review.txt` | AE-01 to AE-15 | Independent run: 113 passed; local acceptance 15 passed, 1 skipped |
 | E-29 | 2026-12-13 | TOOL | `git/review-step-06.diff` | step 6 | Diff reviewed before the merge |
 | E-30 | 2026-12-13 | TOOL | `git/after-step-06.txt` | GitFlow | History after the step 6 merge (`5c3be07`) |
+| E-31 | 2026-12-13 | CLAIM, TOOL, CHECK | `prompts/step-07-docker-readme.md` | R-17 to R-19 | Step 7 approved and merged (`7571b47`) |
+| E-32 | 2026-12-13 | CHECK | `acceptance/step-07-docker.txt` | AE-01 to AE-16 | Docker acceptance suite: 16 passed, 0 failed, 0 skipped |
+| E-33 | 2026-12-13 | TOOL | `docker/step-07-build-and-run.txt` | R-18, R-19 | `docker build`, default `--help`, container pytest, PowerShell bind mount |
+| E-34 | 2026-12-13 | CHECK | `tests/step-07-review.txt` | R-17, R-19 | Local pytest, container pytest, and local README command check |
+| E-35 | 2026-12-13 | TOOL | `git/review-step-07.diff` | step 7 | Diff reviewed before the merge |
+| E-36 | 2026-12-13 | TOOL | `git/after-step-07.txt` | GitFlow | History after the step 7 merge (`7571b47`) |

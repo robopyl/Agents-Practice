@@ -1,0 +1,161 @@
+﻿$ docker build -t sales-analyser:1.0.0 .
+docker : #0 building with "desktop-linux" instance using docker driver
+En línea: 8 Carácter: 5
++     docker build -t sales-analyser:1.0.0 . 2>&1
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (#0 building wit...g docker driver:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 426B done
+#1 DONE 0.5s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 2.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 129B done
+#4 DONE 0.4s
+
+#5 [internal] load build context
+#5 transferring context: 358.99kB 0.0s done
+#5 DONE 0.8s
+
+#6 [1/8] FROM 
+docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 
+0.4s done
+#6 DONE 1.6s
+
+#6 [1/8] FROM 
+docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde 248B / 248B 0.2s
+#6 sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde 248B / 248B 0.3s done
+#6 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0B / 11.92MB 0.2s
+#6 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 0B / 1.29MB 0.3s
+#6 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 4.19MB / 11.92MB 0.5s
+#6 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 8.39MB / 11.92MB 0.6s
+#6 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 1.29MB / 1.29MB 0.6s done
+#6 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 11.92MB / 11.92MB 0.8s done
+#6 DONE 2.8s
+
+#6 [1/8] FROM 
+docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 extracting sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a
+#6 extracting sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 0.3s done
+#6 DONE 3.1s
+
+#6 [1/8] FROM 
+docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 extracting sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593
+#6 extracting sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0.5s done
+#6 DONE 3.6s
+
+#6 [1/8] FROM 
+docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 extracting sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde
+#6 extracting sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde 0.2s done
+#6 DONE 3.8s
+
+#7 [2/8] WORKDIR /app
+#7 DONE 0.5s
+
+#8 [3/8] COPY requirements-dev.txt .
+#8 DONE 0.6s
+
+#9 [4/8] RUN pip install --no-cache-dir -r requirements-dev.txt
+#9 2.618 Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 1))
+#9 2.784   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+#9 2.819 Collecting iniconfig>=2 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+#9 2.848   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+#9 2.885 Collecting packaging>=24 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+#9 2.914   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#9 2.948 Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+#9 2.977   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+#9 3.018 Collecting pygments>=2.15 (from pytest==9.2.0->-r requirements-dev.txt (line 1))
+#9 3.047   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#9 3.078 Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+#9 3.198 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+#9 3.226 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#9 3.254 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#9 3.289 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#9 3.350    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 20.1 MB/s  0:00:00
+#9 3.426 Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+#9 4.544 
+#9 4.546 Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0
+#9 4.546 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the 
+system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want 
+to suppress this warning.
+#9 4.547 
+#9 4.547 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#9 4.547 [notice] To update, run: pip install --upgrade pip
+#9 DONE 5.0s
+
+#10 [5/8] COPY pyproject.toml .
+#10 DONE 0.7s
+
+#11 [6/8] COPY sales_analyser/ sales_analyser/
+#11 DONE 0.6s
+
+#12 [7/8] COPY tests/ tests/
+#12 DONE 0.6s
+
+#13 [8/8] COPY acceptance/inputs/ acceptance/inputs/
+#13 DONE 0.6s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 5.7s done
+#14 exporting manifest sha256:25b690cfc14f51750cc0566147a5c8b0525ac38f67475468cc60ef2f358bb663
+#14 exporting manifest sha256:25b690cfc14f51750cc0566147a5c8b0525ac38f67475468cc60ef2f358bb663 0.2s done
+#14 exporting config sha256:067fdf601504ef55a39acb1a960a0ded499f91a51e6b6860f915ab0aaf93b2ca
+#14 exporting config sha256:067fdf601504ef55a39acb1a960a0ded499f91a51e6b6860f915ab0aaf93b2ca 0.2s done
+#14 exporting attestation manifest sha256:debcf6ecf142014184cace5d5570082cdcbf6d8179a6c03ac910f118465e38a4
+#14 exporting attestation manifest sha256:debcf6ecf142014184cace5d5570082cdcbf6d8179a6c03ac910f118465e38a4 0.2s done
+#14 exporting manifest list sha256:f328aa0b12434f1e04f89b1229780eca9d47868cbb26a55e203a95bbbb562608
+#14 exporting manifest list sha256:f328aa0b12434f1e04f89b1229780eca9d47868cbb26a55e203a95bbbb562608 0.2s done
+#14 naming to docker.io/library/sales-analyser:1.0.0
+#14 naming to docker.io/library/sales-analyser:1.0.0 0.0s done
+#14 unpacking to docker.io/library/sales-analyser:1.0.0
+#14 unpacking to docker.io/library/sales-analyser:1.0.0 1.4s done
+#14 DONE 8.2s
+exit=0
+
+$ docker run --rm sales-analyser:1.0.0
+usage: python -m sales_analyser [-h] --output-dir DIR
+                                [--format {csv,json,both}]
+                                INPUT [INPUT ...]
+
+Read sales records from supported input files and write per-product summaries.
+
+positional arguments:
+  INPUT                 One or more input sales files.
+
+options:
+  -h, --help            show this help message and exit
+  --output-dir DIR      Directory where summary files will be written.
+  --format {csv,json,both}
+                        Output summary format (default: both).
+exit=0
+
+$ docker run --rm sales-analyser:1.0.0 python -m pytest -q
+........................................................................ [ 63%]
+.........................................                                [100%]
+113 passed in 0.15s
+exit=0
+
+$ docker run --rm -v "C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice/acceptance/inputs:/data:ro" -v "C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice/out/readme-check:/out" sales-analyser:1.0.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out
+Read 5 records from 1 file(s): 5 valid, 0 invalid.
+Wrote /out/summary.csv
+Wrote /out/summary.json
+exit=0
