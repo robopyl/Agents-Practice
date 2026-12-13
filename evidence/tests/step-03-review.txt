@@ -1,0 +1,97 @@
+Step 3 review run by Claude for the team (CHECK), 2026-12-13 00:23 UTC, Linux VM on the team's Windows machine, Python 3.10.12, pytest 9.2.0
+Each commit was copied with `git archive <commit> | tar -x`; the team's working copy was not touched.
+The agent ran its own tests on Windows with Python 3.14.0 and pytest 9.2.0 (conversation record).
+
+Files made for this review by gen3.py, outside the agent's tests:
+  mixed_crlf.csv           acceptance/inputs/sales_mixed.csv with Windows (CRLF) line endings
+  unterminated.csv         a quote that is never closed
+  after_quote.csv          text right after a closing quote ("Pen"x)
+  big_field.csv            one field of 200 000 characters
+  nul.csv                  a NUL character inside a value
+  blank_first.csv          an empty first line before the header
+  bom_only.csv             only a UTF-8 byte order mark
+  dup_header.csv           the required column quantity twice
+  spaced_header.csv        spaces around header names; lines with only spaces or a tab
+  UPPER.CSV                an upper-case extension
+  huge_int.json            an integer with 5000 digits
+  nan.json                 NaN as unit_price
+  deep.json                100 000 nested arrays
+  deep_obj.json            100 000 nested objects
+  deep_in_record.json      100 000 nested arrays as the product of one record
+  deep_ok.json             500 nested arrays as the product of one record
+
+== 1. The agent's first version: feature/03-readers at c760ce4
+$ python -m pytest -q
+74 passed in 0.16s
+$ python probe3.py   (every acceptance input, a folder, and the files above; "LEAKED" = not one of the tool's own errors)
+  sales_valid.csv          -> 5 records, line 2 to line 6, problems []
+  sales_valid.json         -> 5 records, record 1 to record 5, problems []
+  sales_mixed.csv          -> 12 records, line 2 to line 13, problems [('line 12', 'wrong number of fields')]
+  sales_mixed.json         -> 10 records, record 1 to record 10, problems [('record 7', 'not an object')]
+  sales_bom.csv            -> 2 records, line 2 to line 3, problems []
+  header_only.csv          -> 0 records, - to -, problems []
+  semicolon.csv            -> error MalformedFileError: acceptance/inputs/semicolon.csv: missing required columns: product, quantity, unit_price
+  latin1.csv               -> error MalformedFileError: acceptance/inputs/latin1.csv: file is not valid UTF-8
+  malformed.json           -> error MalformedFileError: acceptance/inputs/malformed.json: invalid JSON: Expecting ',' delimiter: line 4 column 1 (char 120)
+  not_a_list.json          -> error MalformedFileError: acceptance/inputs/not_a_list.json: malformed JSON: top-level value must be an array
+  sales.xml                -> error UnsupportedFormatError: acceptance/inputs/sales.xml: unsupported format '.xml'; supported formats: .csv, .json
+  does_not_exist.csv       -> error UnreadableFileError: acceptance/inputs/does_not_exist.csv: cannot read file: [Errno 2] No such file or directory: 'acceptance/input
+  acceptance/inputs/       -> error UnsupportedFormatError: acceptance/inputs: unsupported format '(no extension)'; supported formats: .csv, .json   (a folder)
+  mixed_crlf.csv           -> 12 records, line 2 to line 13, problems [('line 12', 'wrong number of fields')]
+  unterminated.csv         -> error MalformedFileError: gen/unterminated.csv: malformed CSV: unexpected end of data
+  after_quote.csv          -> error MalformedFileError: gen/after_quote.csv: malformed CSV: ',' expected after '"'
+  big_field.csv            -> error MalformedFileError: gen/big_field.csv: malformed CSV: field larger than field limit (131072)
+  nul.csv                  -> error MalformedFileError: gen/nul.csv: malformed CSV: line contains NUL character
+  blank_first.csv          -> error MalformedFileError: gen/blank_first.csv: malformed CSV: missing header on first line
+  bom_only.csv             -> error MalformedFileError: gen/bom_only.csv: malformed CSV: empty file (no header)
+  dup_header.csv           -> error MalformedFileError: gen/dup_header.csv: duplicate required columns: quantity
+  spaced_header.csv        -> 2 records, line 2 to line 5, problems []
+  UPPER.CSV                -> 1 records, line 2 to line 2, problems []
+  huge_int.json            -> error MalformedFileError: gen/huge_int.json: invalid JSON: Exceeds the limit (4300) for integer string conversion: value has 5000 digits
+  nan.json                 -> error MalformedFileError: gen/nan.json: invalid JSON: unsupported JSON constant: NaN
+  deep.json                -> LEAKED RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+  deep_obj.json            -> LEAKED RecursionError: maximum recursion depth exceeded while decoding a JSON object from a unicode string
+  deep_in_record.json      -> LEAKED RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+  deep_ok.json             -> 1 records, record 1 to record 1, problems []
+  validate_record(deep_ok.json, record 1) -> InvalidRecord: product must be text
+
+== 2. The agent's failing test after our feedback: fd0306b
+$ python -m pytest -q
+E           RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+FAILED tests/test_readers.py::test_json_deeply_nested_raises_malformed_file_error
+1 failed, 74 passed in 0.24s
+
+== 3. After the fix: 3665050
+$ python -m pytest -q
+75 passed in 0.17s
+$ python probe3.py
+  sales_valid.csv          -> 5 records, line 2 to line 6, problems []
+  sales_valid.json         -> 5 records, record 1 to record 5, problems []
+  sales_mixed.csv          -> 12 records, line 2 to line 13, problems [('line 12', 'wrong number of fields')]
+  sales_mixed.json         -> 10 records, record 1 to record 10, problems [('record 7', 'not an object')]
+  sales_bom.csv            -> 2 records, line 2 to line 3, problems []
+  header_only.csv          -> 0 records, - to -, problems []
+  semicolon.csv            -> error MalformedFileError: acceptance/inputs/semicolon.csv: missing required columns: product, quantity, unit_price
+  latin1.csv               -> error MalformedFileError: acceptance/inputs/latin1.csv: file is not valid UTF-8
+  malformed.json           -> error MalformedFileError: acceptance/inputs/malformed.json: invalid JSON: Expecting ',' delimiter: line 4 column 1 (char 120)
+  not_a_list.json          -> error MalformedFileError: acceptance/inputs/not_a_list.json: malformed JSON: top-level value must be an array
+  sales.xml                -> error UnsupportedFormatError: acceptance/inputs/sales.xml: unsupported format '.xml'; supported formats: .csv, .json
+  does_not_exist.csv       -> error UnreadableFileError: acceptance/inputs/does_not_exist.csv: cannot read file: [Errno 2] No such file or directory: 'acceptance/input
+  acceptance/inputs/       -> error UnsupportedFormatError: acceptance/inputs: unsupported format '(no extension)'; supported formats: .csv, .json   (a folder)
+  mixed_crlf.csv           -> 12 records, line 2 to line 13, problems [('line 12', 'wrong number of fields')]
+  unterminated.csv         -> error MalformedFileError: gen/unterminated.csv: malformed CSV: unexpected end of data
+  after_quote.csv          -> error MalformedFileError: gen/after_quote.csv: malformed CSV: ',' expected after '"'
+  big_field.csv            -> error MalformedFileError: gen/big_field.csv: malformed CSV: field larger than field limit (131072)
+  nul.csv                  -> error MalformedFileError: gen/nul.csv: malformed CSV: line contains NUL character
+  blank_first.csv          -> error MalformedFileError: gen/blank_first.csv: malformed CSV: missing header on first line
+  bom_only.csv             -> error MalformedFileError: gen/bom_only.csv: malformed CSV: empty file (no header)
+  dup_header.csv           -> error MalformedFileError: gen/dup_header.csv: duplicate required columns: quantity
+  spaced_header.csv        -> 2 records, line 2 to line 5, problems []
+  UPPER.CSV                -> 1 records, line 2 to line 2, problems []
+  huge_int.json            -> error MalformedFileError: gen/huge_int.json: invalid JSON: Exceeds the limit (4300) for integer string conversion: value has 5000 digits
+  nan.json                 -> error MalformedFileError: gen/nan.json: invalid JSON: unsupported JSON constant: NaN
+  deep.json                -> error MalformedFileError: gen/deep.json: invalid JSON: maximum recursion depth exceeded while decoding a JSON array from a unicode strin
+  deep_obj.json            -> error MalformedFileError: gen/deep_obj.json: invalid JSON: maximum recursion depth exceeded while decoding a JSON object from a unicode 
+  deep_in_record.json      -> error MalformedFileError: gen/deep_in_record.json: invalid JSON: maximum recursion depth exceeded while decoding a JSON array from a uni
+  deep_ok.json             -> 1 records, record 1 to record 1, problems []
+  validate_record(deep_ok.json, record 1) -> InvalidRecord: product must be text

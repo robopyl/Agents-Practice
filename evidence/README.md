@@ -45,3 +45,9 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 | E-09 | 2026-12-13 | CHECK | `tests/step-02-review.txt` | R-04 | Before and after: exceptions on e3fa5cc, invalid records on 314473c |
 | E-10 | 2026-12-13 | TOOL | `git/review-step-02.diff` | step 2 | Diff reviewed before the merge |
 | E-11 | 2026-12-13 | TOOL | `git/after-step-02.txt` | GitFlow | History after the step 2 merge |
+| E-12 | 2026-12-13 | CLAIM, TOOL, CHECK | `prompts/step-03-readers.md` | R-01 to R-03, R-13 | Step 3: review, feedback prompt, fix cycle; merged by a human because the agent had no quota left |
+| E-13 | 2026-12-13 | CHECK | `findings/F-02-deep-json.md` | R-13 d, R-16 | Deeply nested JSON let a `RecursionError` escape; fixed by the agent after feedback |
+| E-14 | 2026-12-13 | TOOL | `findings/F-03-agent-quota.md`, `findings/F-03-agy-quota-reached.png` | process, GitFlow | The agent's weekly quota ran out (HTTP 429); it returns at about 2026-12-19 22:01 UTC |
+| E-15 | 2026-12-13 | CHECK | `tests/step-03-review.txt` | R-01 to R-03, R-13 | Independent runs: acceptance inputs, malformed files, before and after the fix for F-02 |
+| E-16 | 2026-12-13 | TOOL | `git/review-step-03.diff` | step 3 | Diff reviewed before the merge |
+| E-17 | 2026-12-13 | TOOL | `git/after-step-03.txt` | GitFlow | History after the step 3 merge (`33c12d1`, by a human) |

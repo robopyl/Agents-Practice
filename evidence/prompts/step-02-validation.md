@@ -36,7 +36,7 @@ Step 2 Report
 - **Known limitations**: Readers, aggregation, analyser, and exporters are not implemented yet (planned for steps 3–6).
 - **Open questions**: None.
 
-Ready for your review (`APPROVED feature/02-validation` to merge into `develop`, or feedback if changes are needed).2
+Ready for your review (`APPROVED feature/02-validation` to merge into `develop`, or feedback if changes are needed).
 
 ## Our first review (CHECK)
 
