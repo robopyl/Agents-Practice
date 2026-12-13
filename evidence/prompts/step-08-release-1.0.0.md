@@ -25,3 +25,4 @@ Start release 1.0.0 (`implementation-plan.md` §5, step 8): create `release/1.0.
 - Official release acceptance run (`evidence/acceptance/v1.0.0-release.txt`) on `release/1.0.0` (`d1217d7`): `Total: 16 passed, 0 failed, 0 skipped.` (`113 passed in 0.15s` in container).
 - Verified plan §4.11 checklist (no `if/elif` outside factories, no `float` for money, `bool` excluded, no `except Exception`, only `cli.py` prints).
 - Merged into `main` with `--no-ff` (`eaf5249`, `Reviewed-by: Amanda Vega Estévez (review prepared with Claude)`), tagged `v1.0.0`, and back-merged into `develop` (`ff3324e`).
+- Correction, added after the review on 2026-12-13: this merge happened before any human review. Marcos checked the step afterwards; Amanda and Claude did not review it, although the `Reviewed-by` trailer names them (report section 4, deviation 6; `evidence/git/review-timing-steps-04-10.txt`).

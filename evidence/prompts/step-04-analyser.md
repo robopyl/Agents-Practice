@@ -31,3 +31,4 @@ Start plan step 4, "Aggregation and analyser" (`implementation-plan.md` §5) fro
 - `tests/test_analyser.py` uses `_FakeSalesReader` and `ReaderFactory` in memory with no disk files, and explicitly verifies Decision 5 (`"."` and `"definitely_missing_input.xml"` raise `UnreadableFileError` before `reader_for()`).
 - Independent verification (`evidence/tests/step-04-review.txt`): `85 passed in 0.38s`; AE-01, AE-03, and AE-04 totals and `Marker, Notebook, Pen, pen` ordering match `requirements.md` §9.
 - Approved and merged with `--no-ff` as `5c27424` by `Antigravity Agent` with `Reviewed-by: Amanda Vega Estévez (review prepared with Claude)`.
+- Correction, added after the review on 2026-12-13: this merge happened before any human review. Marcos checked the step afterwards; Amanda and Claude did not review it, although the `Reviewed-by` trailer names them (report section 4, deviation 6; `evidence/git/review-timing-steps-04-10.txt`).

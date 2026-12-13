@@ -1,0 +1,169 @@
+Final edge-case audit run by Claude for the team (CHECK), 2026-12-13 14:54 UTC
+Code: develop at fb9aa67 docs(evidence): release 1.1.0 acceptance report, docker log, v1.0.0..v1.1.0 diff and history (release v1.1.0 plus evidence). Environment: Linux VM on Amanda's Windows machine, Python 3.10.12.
+Each case runs `python -m sales_analyser` on inputs made for this audit, outside acceptance/ (gen script not versioned).
+Expected results come from requirements.md v1.1; each case reports OK when the exit code and the listed texts match.
+
+== 1. a folder as input (R-13 a, decision 5)
+$ python -m sales_analyser a_folder --output-dir out/o1
+exit 1 (expected 1)
+  stderr: ERROR a_folder: cannot read: path is a folder
+  stdout: (empty)
+  -> OK
+
+== 2. an existing file without extension (R-13 b)
+$ python -m sales_analyser noext --output-dir out/o2
+exit 1 (expected 1)
+  stderr: ERROR noext: unsupported format '(no extension)'; supported formats: .csv, .json, .tsv
+  stdout: (empty)
+  -> OK
+
+== 3. output folder path is an existing file (R-11, R-13)
+$ python -m sales_analyser sales_valid.csv --output-dir afile.txt
+exit 1 (expected 1)
+  stderr: ERROR afile.txt: cannot create output directory: [Errno 17] File exists: 'afile.txt'
+  stdout: (empty)
+  -> OK
+
+== 4. output folder inside a file (R-11, R-13)
+$ python -m sales_analyser sales_valid.csv --output-dir afile.txt/sub
+exit 1 (expected 1)
+  stderr: ERROR afile.txt/sub: cannot create output directory: [Errno 20] Not a directory: 'afile.txt/sub'
+  stdout: (empty)
+  -> OK
+
+== 5. TSV with BOM and CRLF, plus an upper-case .TSV (R-01, R-20)
+$ python -m sales_analyser bom_crlf.tsv UPPER.TSV --output-dir out/o5
+exit 0 (expected 0)
+  stderr: (empty)
+  stdout: Read 2 records from 2 file(s): 2 valid, 0 invalid.
+  stdout: Wrote out/o5/summary.csv
+  stdout: Wrote out/o5/summary.json
+  -> OK
+
+== 6. TSV with a quoted tab and doubled quotes (R-20)
+$ python -m sales_analyser quoted.tsv --output-dir out/o6
+exit 0 (expected 0)
+  stderr: (empty)
+  stdout: Read 2 records from 1 file(s): 2 valid, 0 invalid.
+  stdout: Wrote out/o6/summary.csv
+  stdout: Wrote out/o6/summary.json
+  out/o6/summary.csv:
+    product,quantity,revenue
+    "Note ""A""",2,7.00
+    Pen	blue,1,1.20
+  -> OK
+
+== 7. empty TSV file (R-13 d)
+$ python -m sales_analyser empty.tsv --output-dir out/o7
+exit 1 (expected 1)
+  stderr: ERROR empty.tsv: malformed TSV: empty file (no header)
+  stdout: (empty)
+  -> OK
+
+== 8. comma-separated text saved as .tsv (R-13 d)
+$ python -m sales_analyser commas.tsv --output-dir out/o8
+exit 1 (expected 1)
+  stderr: ERROR commas.tsv: missing required columns: product, quantity, unit_price
+  stdout: (empty)
+  -> OK
+
+== 9. TSV saved in Latin-1 (R-13 c)
+$ python -m sales_analyser latin1.tsv --output-dir out/o9
+exit 1 (expected 1)
+  stderr: ERROR latin1.tsv: file is not valid UTF-8
+  stdout: (empty)
+  -> OK
+
+== 10. JSON unit_price written as 1e3 (R-04, decision 1)
+$ python -m sales_analyser exp.json --output-dir out/o10
+exit 0 (expected 0)
+  stderr: WARNING exp.json record 1: unit_price exponent is not allowed
+  stderr: WARNING no valid records
+  stdout: Read 1 records from 1 file(s): 0 valid, 1 invalid.
+  stdout: Wrote out/o10/summary.csv
+  stdout: Wrote out/o10/summary.json
+  -> OK
+
+== 11. CSV with lines of only spaces or a tab (R-02)
+$ python -m sales_analyser spaces.csv --output-dir out/o11
+exit 0 (expected 0)
+  stderr: (empty)
+  stdout: Read 2 records from 1 file(s): 2 valid, 0 invalid.
+  stdout: Wrote out/o11/summary.csv
+  stdout: Wrote out/o11/summary.json
+  -> OK
+
+== 12. names with a comma, quotes, spaces and case (R-06, R-08, R-09)
+$ python -m sales_analyser names.csv --output-dir out/o12
+exit 0 (expected 0)
+  stderr: (empty)
+  stdout: Read 4 records from 1 file(s): 4 valid, 0 invalid.
+  stdout: Wrote out/o12/summary.csv
+  stdout: Wrote out/o12/summary.json
+  out/o12/summary.csv:
+    product,quantity,revenue
+    Pen,1,1.00
+    "Say ""hi""",1,0.50
+    "Stapler, heavy duty",1,9.99
+    pen,1,1.00
+  -> OK
+
+== 13. the AE-01 sales as CSV, JSON and TSV in one run (R-01, R-07)
+$ python -m sales_analyser sales_valid.csv sales_valid.json sales_valid.tsv --output-dir out/o13
+exit 0 (expected 0)
+  stderr: (empty)
+  stdout: Read 15 records from 3 file(s): 15 valid, 0 invalid.
+  stdout: Wrote out/o13/summary.csv
+  stdout: Wrote out/o13/summary.json
+  out/o13/summary.csv:
+    product,quantity,revenue
+    Notebook,15,52.50
+    Pen,39,46.80
+    "Stapler, heavy duty",3,23.85
+  -> OK
+
+== 14. three records at the upper limits (R-04, R-07, R-10)
+$ python -m sales_analyser max.csv --output-dir out/o14
+exit 0 (expected 0)
+  stderr: (empty)
+  stdout: Read 3 records from 1 file(s): 3 valid, 0 invalid.
+  stdout: Wrote out/o14/summary.csv
+  stdout: Wrote out/o14/summary.json
+  out/o14/summary.json:
+    {
+      "products": [
+        {
+          "product": "Max",
+          "quantity": 3000000,
+          "revenue": "2999999970000.00"
+        }
+      ],
+      "totals": {
+        "quantity": 3000000,
+        "revenue": "2999999970000.00"
+      },
+      "records": {
+        "read": 3,
+        "valid": 3,
+        "invalid": 0
+      }
+    }
+  -> OK
+
+== 15. 100 000 nested JSON arrays (R-13 d, F-02 end to end)
+$ python -m sales_analyser deep.json --output-dir out/o15
+exit 1 (expected 1)
+  stderr: ERROR deep.json: invalid JSON: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+  stdout: (empty)
+  -> OK
+
+== 16. 100 000 TSV records (requirements §10: up to about 100 000)
+$ python -m sales_analyser big.tsv --output-dir out/o16
+exit 0 (expected 0), 1.82 s
+  stderr: (empty)
+  stdout: Read 100000 records from 1 file(s): 100000 valid, 0 invalid.
+  stdout: Wrote out/o16/summary.csv
+  stdout: Wrote out/o16/summary.json
+  -> OK
+
+Summary: 16 cases, all as the requirements say.

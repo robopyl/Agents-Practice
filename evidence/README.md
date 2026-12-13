@@ -84,3 +84,5 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 | E-48 | 2026-12-13 | TOOL | `git/release-1.1.0.txt` | GitFlow | Full graph after `v1.1.0` release and back-merge (`fe7907a`) |
 | E-49 | 2026-12-13 | TOOL | `git/authors-release-1.1.0.txt` | GitFlow | Commit authors through release `v1.1.0` |
 | E-50 | 2026-12-13 | TOOL | `git/diff-v1.0.0-v1.1.0.txt` | plan §4.2, §7 | `git diff --stat v1.0.0 v1.1.0` showing OCP (`readers.py` + `__init__.py` only) |
+| E-51 | 2026-12-13 | CHECK | `tests/final-edge-cases.txt` | R-01 to R-20 | Final edge-case audit by Claude on v1.1.0: 16 cases outside `acceptance/`, all as the requirements say |
+| E-52 | 2026-12-13 | TOOL | `git/review-timing-steps-04-10.txt` | GitFlow, plan §6 | Commit times of steps 4 to 10: merges 2 to 13 s after the agent's commits; reviews after the merge (report section 4, deviation 6) |

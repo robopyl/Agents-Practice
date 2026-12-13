@@ -1,0 +1,31 @@
+Commit times of steps 4 to 10 (TOOL), from: git log --reverse --format="%h %ad %an | %s" --date=format:"%Y-%m-%d %H:%M:%S" d7b0c71..fb9aa67
+Note (CHECK): in steps 4, 5, 6 and 9 each merge follows the agent's last commit by 2 to 13 seconds, and every step from 4 to the v1.1.0 release happened between 13:49 and 14:01. The reviews recorded in evidence/prompts/step-04 to step-10 were done by Marcos after the merges (report section 4, deviation 6). The merges' Reviewed-by trailer names Amanda and Claude because the approval template was pasted unchanged; neither reviewed these steps.
+
+29afd34 2026-12-13 13:49:04 Antigravity Agent | feat(analyser): add aggregation and SalesAnalyser pipeline (step 4, R-06 to R-08, R-13, R-14)
+5865579 2026-12-13 13:49:04 Antigravity Agent | test(analyser): add aggregation and in-memory analyser tests (step 4, R-06 to R-08, R-13, R-14)
+5c27424 2026-12-13 13:49:15 Antigravity Agent | Merge feature/04-analyser into develop (step 4)
+7bba999 2026-12-13 13:49:40 Marcos | docs(evidence): step 4 review, setup on Marcos's machine, diff and history
+6ac2b02 2026-12-13 13:49:59 Antigravity Agent | feat(exporters): add CSV and JSON summary exporters (step 5, R-09 to R-11, R-13)
+0910176 2026-12-13 13:50:00 Antigravity Agent | test(exporters): add contract and format tests for exporters (step 5, R-09 to R-11)
+2b6f8d3 2026-12-13 13:50:02 Antigravity Agent | Merge feature/05-exporters into develop (step 5)
+27d087c 2026-12-13 13:50:19 Marcos | docs(evidence): step 5 review, diff, independent check and history
+8b3543a 2026-12-13 13:50:47 Antigravity Agent | feat(cli): integrate analysis pipeline, warnings, summary report and error handling (step 6, R-05, R-12 to R-16)
+5eaeb14 2026-12-13 13:50:48 Antigravity Agent | test(e2e): add AE-01 to AE-15 end-to-end CLI tests (step 6, R-17)
+5c3be07 2026-12-13 13:51:01 Antigravity Agent | Merge feature/06-cli into develop (step 6)
+a3d0099 2026-12-13 13:51:20 Marcos | docs(evidence): step 6 review, diff, local acceptance check and history
+30edc36 2026-12-13 13:51:33 Antigravity Agent | feat(docker): add Dockerfile and .dockerignore (step 7, R-17, R-18)
+193b963 2026-12-13 13:51:34 Antigravity Agent | docs(readme): write user and developer README (step 7, R-19)
+7571b47 2026-12-13 13:54:08 Antigravity Agent | Merge feature/07-docker-readme into develop (step 7)
+8c499ae 2026-12-13 13:55:17 Marcos | docs(evidence): step 7 review, Docker acceptance report and history
+d1217d7 2026-12-13 13:55:24 Antigravity Agent | chore(release): set version to 1.0.0 (step 8)
+ff3324e 2026-12-13 13:57:49 Antigravity Agent | Merge release/1.0.0 back into develop
+6ab26af 2026-12-13 13:57:59 Marcos | docs(evidence): release 1.0.0 acceptance report, git graph and authors
+6091f2a 2026-12-13 13:58:21 Marcos | docs: requirements and plan v1.1 for TSV input (R-20, AE-17)
+4d81165 2026-12-13 13:58:57 Antigravity Agent | feat(readers): add TsvSalesReader and register .tsv extension (step 9, R-01, R-13, R-20)
+bbb20d0 2026-12-13 13:58:58 Antigravity Agent | test(tsv): add TSV reader contract tests and AE-17 end-to-end test (step 9, R-20, AE-17)
+069e017 2026-12-13 13:58:59 Antigravity Agent | docs(readme): document .tsv input support for v1.1 (step 9, R-19, R-20)
+b6431ce 2026-12-13 13:59:05 Antigravity Agent | Merge feature/09-tsv-input into develop (step 9)
+33f109b 2026-12-13 13:59:32 Marcos | docs(evidence): step 9 review, OCP check, local acceptance and history
+3c0eda1 2026-12-13 13:59:46 Antigravity Agent | chore(release): set version to 1.1.0 (step 10)
+fe7907a 2026-12-13 14:01:17 Antigravity Agent | Merge release/1.1.0 back into develop
+fb9aa67 2026-12-13 14:01:33 Marcos | docs(evidence): release 1.1.0 acceptance report, docker log, v1.0.0..v1.1.0 diff and history

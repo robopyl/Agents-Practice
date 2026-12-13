@@ -33,3 +33,4 @@
 
 - Independent check (`evidence/tests/step-09-review.txt`): `118 passed`, local acceptance `16 passed, 0 failed, 1 skipped`, and `git diff --stat spec-1.1...069e017 -- sales_analyser/` confirms only `sales_analyser/readers.py` was modified in the package.
 - Approved and merged with `--no-ff` as `b6431ce` by `Antigravity Agent` with `Reviewed-by: Amanda Vega Estévez (review prepared with Claude)`.
+- Correction, added after the review on 2026-12-13: this merge happened before any human review. Marcos checked the step afterwards; Amanda and Claude did not review it, although the `Reviewed-by` trailer names them (report section 4, deviation 6; `evidence/git/review-timing-steps-04-10.txt`).

@@ -25,3 +25,4 @@ Start release 1.1.0 (`implementation-plan.md` §5, step 10): create `release/1.1
 - Official release acceptance run (`evidence/acceptance/v1.1.0-release.txt`) on `release/1.1.0` (`3c0eda1`): `Total: 17 passed, 0 failed, 0 skipped.` (`118 passed in 0.16s` in container; AE-01 to AE-17 all PASS).
 - `git diff --stat v1.0.0 v1.1.0 -- sales_analyser/ tests/` (`evidence/git/diff-v1.0.0-v1.1.0.txt`) confirms that only `sales_analyser/readers.py` and `sales_analyser/__init__.py` changed in `sales_analyser/`.
 - Merged into `main` with `--no-ff` (`0d98143`, `Reviewed-by: Amanda Vega Estévez (review prepared with Claude)`), tagged `v1.1.0`, and back-merged into `develop` (`fe7907a`).
+- Correction, added after the review on 2026-12-13: this merge happened before any human review. Marcos checked the step afterwards; Amanda and Claude did not review it, although the `Reviewed-by` trailer names them (report section 4, deviation 6; `evidence/git/review-timing-steps-04-10.txt`).
