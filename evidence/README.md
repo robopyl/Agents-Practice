@@ -60,3 +60,7 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 | E-24 | 2026-12-13 | CHECK | `tests/step-05-review.txt` | R-09 to R-11 | Independent run: 93 passed; AE-01 & AE-06 outputs verified |
 | E-25 | 2026-12-13 | TOOL | `git/review-step-05.diff` | step 5 | Diff reviewed before the merge |
 | E-26 | 2026-12-13 | TOOL | `git/after-step-05.txt` | GitFlow | History after the step 5 merge (`2b6f8d3`) |
+| E-27 | 2026-12-13 | CLAIM, TOOL, CHECK | `prompts/step-06-cli.md` | R-05, R-12 to R-17 | Step 6 approved and merged (`5c3be07`) |
+| E-28 | 2026-12-13 | CHECK | `tests/step-06-review.txt` | AE-01 to AE-15 | Independent run: 113 passed; local acceptance 15 passed, 1 skipped |
+| E-29 | 2026-12-13 | TOOL | `git/review-step-06.diff` | step 6 | Diff reviewed before the merge |
+| E-30 | 2026-12-13 | TOOL | `git/after-step-06.txt` | GitFlow | History after the step 6 merge (`5c3be07`) |
