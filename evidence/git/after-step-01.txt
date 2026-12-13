@@ -1,0 +1,22 @@
+*   37797c3 (HEAD -> develop) Merge feature/01-skeleton into develop (step 1)
+|\  
+| * 34e2540 (feature/01-skeleton) test(cli): add CLI option parsing tests (step 1, R-11, R-15, AE-15)
+| * 37efa92 feat(cli): add package skeleton and CLI option parser (step 1, R-11, R-15)
+| * a97e6d1 chore(config): add pytest configuration and dev requirements (step 1, R-17)
+|/  
+* 2a8cd0d docs: same author list in the plan and AGENTS.md as in requirements.md
+*   544e304 Merge origin/main into develop: Romaisa's author-list edits
+|\  
+| * 095b09d (origin/main, origin/HEAD, main) Update authors list in requirements.md
+| *   06b343e Merge pull request #1 from robopyl/develop
+| |\  
+| | * 6b0b254 (origin/develop) Update requirements.md
+* | | a14d0f8 docs(evidence): step 0 ambiguity review (prompt, agent answer, decisions)
+* | | a994855 (tag: spec-1.0.1) docs: requirements and plan v1.0.1 (answers to the agent's step 0 questions)
+* | | 5f4deb2 docs(evidence): baseline acceptance run before implementation
+| |/  
+|/|   
+* | eb0ad75 (tag: spec-1.0) docs: approved inputs v1.0 (requirements, plan, agent rules, acceptance checks)
+|/  
+* 9b3293d Update README with project description
+* 82c090f Initial commit

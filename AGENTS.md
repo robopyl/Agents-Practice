@@ -1,6 +1,6 @@
 # AGENTS.md — rules for the coding agent
 
-These rules apply to every session in this repository. The agent is Antigravity CLI. The humans are the Agents-Practice team (Romaisa, Dayron, Marcos, Amanda Vega Estévez and the rest of the group): one of them drives each session and another one reviews.
+These rules apply to every session in this repository. The agent is Antigravity CLI. The humans are the Agents-Practice team (Romaisa, Dayron, Marcos, Amanda and Ezequiel): one of them drives each session and another one reviews.
 
 ## 1. Sources of truth
 

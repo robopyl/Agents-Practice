@@ -1,0 +1,17 @@
+Step 7 review run (CHECK), 2026-12-13, on develop merge 7571b47 (feature/07-docker-readme at 193b963)
+Environment: Windows, PowerShell 5.1, Python 3.13.14, pytest 9.2.0, Docker 29.10.1
+
+$ python -m pytest -q
+........................................................................ [ 63%]
+.........................................                                [100%]
+113 passed in 0.44s
+
+$ docker run --rm sales-analyser:1.0.0 python -m pytest -q
+........................................................................ [ 63%]
+.........................................                                [100%]
+113 passed in 0.13s
+
+$ python -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir out/readme-local
+Read 5 records from 1 file(s): 5 valid, 0 invalid.
+Wrote out\readme-local\summary.csv
+Wrote out\readme-local\summary.json
