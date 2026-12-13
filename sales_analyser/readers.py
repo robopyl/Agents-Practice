@@ -126,7 +126,7 @@ class JsonSalesReader(SalesReader):
                 parse_float=Decimal,
                 parse_constant=_reject_json_constant,
             )
-        except (json.JSONDecodeError, ValueError) as exc:
+        except (json.JSONDecodeError, ValueError, RecursionError) as exc:
             raise MalformedFileError(path, f"invalid JSON: {exc}") from exc
 
         if not isinstance(data, list):
