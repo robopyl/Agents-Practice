@@ -18,6 +18,7 @@ from sales_analyser.readers import (
     JsonSalesReader,
     ReaderFactory,
     SalesReader,
+    TsvSalesReader,
     default_reader_factory,
 )
 
@@ -25,8 +26,7 @@ INPUTS_DIR = Path("acceptance/inputs")
 
 
 def _write_sample(tmp_path: Path, kind: str, content: str) -> Path:
-    suffix = ".csv" if kind == "csv" else ".json"
-    file_path = tmp_path / f"sample{suffix}"
+    file_path = tmp_path / f"sample.{kind}"
     file_path.write_text(content, encoding="utf-8")
     return file_path
 
@@ -52,6 +52,14 @@ def _write_sample(tmp_path: Path, kind: str, content: str) -> Path:
             '[{"product":"Pen"}',
             ["record 1", "record 2"],
             id="json-reader",
+        ),
+        pytest.param(
+            "tsv",
+            TsvSalesReader,
+            "product\tquantity\tunit_price\nPen\t2\t1.20\nNotebook\t1\t3.50\n",
+            "product\tquantity\nPen\t2\n",
+            ["line 2", "line 3"],
+            id="tsv-reader",
         ),
     ],
 )
@@ -101,6 +109,8 @@ def test_reader_contract(
         ("sales.csv", CsvSalesReader),
         ("SALES.CSV", CsvSalesReader),
         ("sales.json", JsonSalesReader),
+        ("sales.tsv", TsvSalesReader),
+        ("SALES.TSV", TsvSalesReader),
     ],
 )
 def test_section_7_2_row_01_factory_resolves_case_insensitive_extensions(
@@ -167,6 +177,7 @@ def test_section_7_2_row_05_unsupported_extensions(filename: str, expected_ext: 
     assert expected_ext in message
     assert ".csv" in message
     assert ".json" in message
+    assert ".tsv" in message
 
 
 def test_section_7_2_row_06_missing_path_and_folder(tmp_path: Path) -> None:
@@ -303,3 +314,26 @@ def test_reader_factory_allows_custom_strategy_registration() -> None:
     stub = StubReader()
     factory = ReaderFactory({".tsv": stub})
     assert factory.reader_for("data.TSV") is stub
+
+
+def test_tsv_reader_handles_unquoted_commas_and_quoted_tabs(tmp_path: Path) -> None:
+    tsv_path = tmp_path / "custom.tsv"
+    tsv_path.write_text(
+        "product\tquantity\tunit_price\n"
+        "Stapler, heavy duty\t1\t7.95\n"
+        '"Pen\tBlue"\t2\t1.20\n',
+        encoding="utf-8",
+    )
+    records = TsvSalesReader().read(str(tsv_path))
+    assert records == [
+        RawRecord(
+            source=str(tsv_path),
+            location="line 2",
+            values={"product": "Stapler, heavy duty", "quantity": "1", "unit_price": "7.95"},
+        ),
+        RawRecord(
+            source=str(tsv_path),
+            location="line 3",
+            values={"product": "Pen\tBlue", "quantity": "2", "unit_price": "1.20"},
+        ),
+    ]

@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Version | 1.0.2 |
+| Version | 1.1 |
 | Status | Approved input for the Agents Practice (HPI, Unit 3) |
 | Authors and approvers | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda, Ezequiel |
-| Approved on | 2026-12-12 — git tags `spec-1.0`, `spec-1.0.1` and `spec-1.0.2` |
-| Implemented by | Antigravity CLI (coding agent), following `implementation-plan.md` v1.0 |
+| Approved on | 2026-12-13 — git tags `spec-1.0`, `spec-1.0.1`, `spec-1.0.2` and `spec-1.1` |
+| Implemented by | Antigravity CLI (coding agent), following `implementation-plan.md` v1.1 |
 
 ## 1. Purpose
 
@@ -43,7 +43,7 @@ On Windows PowerShell, write `${PWD}` instead of `$(pwd)`. On macOS or Linux, us
 
 ## 5. Functional requirements
 
-**R-01 Input files.** The user passes one or more input file paths. Each file's format is chosen by its extension, ignoring letter case: `.csv` is read as CSV and `.json` as JSON. All files of one run are combined into one summary.
+**R-01 Input files.** The user passes one or more input file paths. Each file's format is chosen by its extension, ignoring letter case: `.csv` is read as CSV (R-02), `.json` as JSON (R-03), and `.tsv` as TSV (R-20). All files of one run are combined into one summary.
 
 **R-02 CSV input.** A CSV input file:
 - is UTF-8 text; a byte-order mark (BOM) at the start is allowed and ignored;
@@ -115,7 +115,7 @@ with one `Wrote` line per file written, and exits with code 0, also when some re
 **R-13 File-level errors.** The run stops with exit code 1, prints a line `ERROR <file>: <reason>` to standard error, and creates or changes no summary file when any input file:
 
 - a) does not exist or cannot be read (for example, it is a folder);
-- b) has an unsupported extension — the reason names the extension and the supported ones (`.csv`, `.json`);
+- b) has an unsupported extension — the reason names the extension and the supported ones (`.csv`, `.json`, `.tsv`);
 - c) is not valid UTF-8 — the reason says so;
 - d) is malformed: an empty CSV file, a CSV header without one or more required columns (the reason lists the missing columns) or that names a required column more than once, CSV text that the `csv` module cannot parse (for example a NUL character), invalid JSON syntax, or a JSON top-level value that is not an array.
 
@@ -128,6 +128,8 @@ All input files are read and checked before any summary is written, and the outp
 **R-15 Usage errors.** If no input is given, `--output-dir` is missing, or an option or value is unknown (e.g. `--format xml`), the tool prints a usage message to standard error and exits with code 2 (standard `argparse` behaviour).
 
 **R-16 No tracebacks for expected errors.** The situations in R-05 and R-13 to R-15 produce only the short messages described there, never a Python traceback. Unexpected internal errors are not hidden.
+
+**R-20 TSV input (v1.1).** A TSV input file (`.tsv`) follows the same rules as CSV (R-02), except that it uses the tab character (`\t`) as field delimiter instead of `,`. Unquoted commas inside a field (such as `Stapler, heavy duty`) are part of the field value. RFC 4180 `"` quoting is supported, header names are trimmed and required (`product`, `quantity`, `unit_price`), extra columns are ignored, blank lines (empty or spaces-only) are ignored, locations use `line N`, and a row with a wrong field count is reported as `"wrong number of fields"`.
 
 ## 6. Delivery requirements
 
@@ -174,7 +176,7 @@ All input files are read and checked before any summary is written, and the outp
 
 | Situation | Valid? | Result |
 |---|---|---|
-| `sales.csv`, `SALES.CSV`, `sales.json` | yes | read as CSV, CSV and JSON |
+| `sales.csv`, `SALES.CSV`, `sales.json`, `sales.tsv`, `SALES.TSV` | yes | read as CSV, CSV, JSON, TSV and TSV |
 | UTF-8 file with or without BOM | yes | read normally |
 | CSV header with the three columns in any order, plus extra columns such as `date` | yes | extra columns ignored |
 | CSV with only the header line; JSON `[]` | yes | no records, see R-14 |
@@ -469,12 +471,29 @@ Expected for each: exit code 2; standard error contains `usage`.
 3. `docker run --rm sales-analyser:1.0.0 python -m pytest` exits with code 0 and reports that all tests passed.
 4. AE-01 run in a container started with `--rm` and `-v "$(pwd)/out:/out"` leaves `summary.csv` and `summary.json`, with the AE-01 content, in `out/` on the host after the container has been removed.
 
-## 10. Scope exclusions (v1.0)
+### AE-17 Valid TSV file (v1.1) — R-01, R-20
+
+Input `sales_valid.tsv` (tab-separated, with unquoted `Stapler, heavy duty`):
+
+```
+product	quantity	unit_price
+Pen	10	1.20
+Notebook	2	3.50
+Pen	3	1.20
+Stapler, heavy duty	1	7.95
+Notebook	3	3.50
+```
+
+Command: `python -m sales_analyser acceptance/inputs/sales_valid.tsv --output-dir out/ae17`
+
+Expected: exit code 0; standard output contains `Read 5 records from 1 file(s): 5 valid, 0 invalid.` and two `Wrote` lines; no `WARNING` lines; `summary.csv` and `summary.json` match AE-01 exactly.
+
+## 10. Scope exclusions (v1.0 / v1.1)
 
 - No graphical or web interface, no database, no state kept between runs.
 - No dates or periods: extra columns such as `date` are ignored; there is no filtering by date.
 - One currency without symbols; no taxes, discounts, refunds (negative quantities) or currency conversion.
-- No other formats: semicolon-delimited CSV, decimal commas, TSV, Excel (`.xlsx`) and XML are not supported, nor encodings other than UTF-8.
+- No other formats: semicolon-delimited CSV, decimal commas, Excel (`.xlsx`) and XML are not supported, nor encodings other than UTF-8.
 - No product-name normalisation beyond trimming surrounding spaces: no case folding and no fuzzy matching.
 - No detection of duplicate records within or across files; a file given twice is counted twice.
 - Files are loaded into memory; the tool is meant for exports of up to about 100 000 records. There is no performance target.
@@ -506,3 +525,4 @@ Ambiguities raised by the coding agent or by the team, and the decision taken, a
 | 1.0 | 2026-12-12 | First approved version | Agents-Practice team |
 | 1.0.1 | 2026-12-12 | Answers to the agent's step 0 questions (§11): JSON numbers, signs and leading zeros, missing-field reason, CSV header and parse errors, order of file checks, `Wrote` paths and output folder timing, warnings when no record is valid, AE-06 typo | Agents-Practice team, decisions prepared with Claude |
 | 1.0.2 | 2026-12-12 | Upper limits for `quantity` and `unit_price` (§11, decision 11) | Agents-Practice team, found in the step 2 review prepared with Claude |
+| 1.1 | 2026-12-13 | Added TSV input support: R-20, `.tsv` in R-01/R-13 b/§7.2, and AE-17 | Agents-Practice team (Marcos) |

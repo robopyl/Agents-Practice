@@ -1,4 +1,4 @@
-"""Input readers and reader factory for CSV and JSON sales files (R-01 to R-03, R-13)."""
+"""Input readers and reader factory for CSV, JSON, and TSV sales files (R-01 to R-03, R-13, R-20)."""
 
 from __future__ import annotations
 
@@ -39,8 +39,75 @@ def _reject_json_constant(constant: str) -> object:
     raise ValueError(f"unsupported JSON constant: {constant}")
 
 
-def _is_blank_csv_row(row: list[str]) -> bool:
+def _is_blank_delimited_row(row: list[str]) -> bool:
     return not row or (len(row) == 1 and row[0] != "" and not row[0].strip(" \t"))
+
+
+def _read_delimited_records(
+    path: str, *, delimiter: str, format_name: str
+) -> list[RawRecord]:
+    """Read UTF-8 delimited sales records (CSV or TSV) using RFC 4180 quoting."""
+    text = _read_utf8_text(path)
+    if not text:
+        raise MalformedFileError(path, f"malformed {format_name}: empty file (no header)")
+    if "\x00" in text:
+        raise MalformedFileError(
+            path, f"malformed {format_name}: line contains NUL character"
+        )
+
+    reader = csv.reader(
+        io.StringIO(text, newline=""), delimiter=delimiter, strict=True
+    )
+    try:
+        header_row = next(reader, None)
+    except csv.Error as exc:
+        raise MalformedFileError(path, f"malformed {format_name}: {exc}") from exc
+
+    if header_row is None or _is_blank_delimited_row(header_row):
+        raise MalformedFileError(
+            path, f"malformed {format_name}: missing header on first line"
+        )
+
+    headers = [column.strip() for column in header_row]
+    missing = [col for col in _REQUIRED_COLUMNS if col not in headers]
+    if missing:
+        raise MalformedFileError(
+            path, f"missing required columns: {', '.join(missing)}"
+        )
+
+    duplicates = [col for col in _REQUIRED_COLUMNS if headers.count(col) > 1]
+    if duplicates:
+        raise MalformedFileError(
+            path, f"duplicate required columns: {', '.join(duplicates)}"
+        )
+
+    column_indices = {col: headers.index(col) for col in _REQUIRED_COLUMNS}
+    expected_width = len(headers)
+    records: list[RawRecord] = []
+
+    try:
+        for row in reader:
+            if _is_blank_delimited_row(row):
+                continue
+            location = f"line {reader.line_num}"
+            if len(row) != expected_width:
+                records.append(
+                    RawRecord(
+                        source=path,
+                        location=location,
+                        values=None,
+                        problem="wrong number of fields",
+                    )
+                )
+            else:
+                values: dict[str, object] = {
+                    col: row[idx] for col, idx in column_indices.items()
+                }
+                records.append(RawRecord(source=path, location=location, values=values))
+    except csv.Error as exc:
+        raise MalformedFileError(path, f"malformed {format_name}: {exc}") from exc
+
+    return records
 
 
 class SalesReader(ABC):
@@ -58,61 +125,14 @@ class CsvSalesReader(SalesReader):
     """Reads sales records from a UTF-8 comma-separated CSV file."""
 
     def read(self, path: str) -> list[RawRecord]:
-        text = _read_utf8_text(path)
-        if not text:
-            raise MalformedFileError(path, "malformed CSV: empty file (no header)")
-        if "\x00" in text:
-            raise MalformedFileError(path, "malformed CSV: line contains NUL character")
+        return _read_delimited_records(path, delimiter=",", format_name="CSV")
 
-        reader = csv.reader(io.StringIO(text, newline=""), strict=True)
-        try:
-            header_row = next(reader, None)
-        except csv.Error as exc:
-            raise MalformedFileError(path, f"malformed CSV: {exc}") from exc
 
-        if header_row is None or _is_blank_csv_row(header_row):
-            raise MalformedFileError(path, "malformed CSV: missing header on first line")
+class TsvSalesReader(SalesReader):
+    """Reads sales records from a UTF-8 tab-separated TSV file (R-20)."""
 
-        headers = [column.strip() for column in header_row]
-        missing = [col for col in _REQUIRED_COLUMNS if col not in headers]
-        if missing:
-            raise MalformedFileError(
-                path, f"missing required columns: {', '.join(missing)}"
-            )
-
-        duplicates = [col for col in _REQUIRED_COLUMNS if headers.count(col) > 1]
-        if duplicates:
-            raise MalformedFileError(
-                path, f"duplicate required columns: {', '.join(duplicates)}"
-            )
-
-        column_indices = {col: headers.index(col) for col in _REQUIRED_COLUMNS}
-        expected_width = len(headers)
-        records: list[RawRecord] = []
-
-        try:
-            for row in reader:
-                if _is_blank_csv_row(row):
-                    continue
-                location = f"line {reader.line_num}"
-                if len(row) != expected_width:
-                    records.append(
-                        RawRecord(
-                            source=path,
-                            location=location,
-                            values=None,
-                            problem="wrong number of fields",
-                        )
-                    )
-                else:
-                    values: dict[str, object] = {
-                        col: row[idx] for col, idx in column_indices.items()
-                    }
-                    records.append(RawRecord(source=path, location=location, values=values))
-        except csv.Error as exc:
-            raise MalformedFileError(path, f"malformed CSV: {exc}") from exc
-
-        return records
+    def read(self, path: str) -> list[RawRecord]:
+        return _read_delimited_records(path, delimiter="\t", format_name="TSV")
 
 
 class JsonSalesReader(SalesReader):
@@ -176,5 +196,11 @@ class ReaderFactory:
 
 
 def default_reader_factory() -> ReaderFactory:
-    """Create the default ReaderFactory for CSV and JSON files."""
-    return ReaderFactory({".csv": CsvSalesReader(), ".json": JsonSalesReader()})
+    """Create the default ReaderFactory for CSV, JSON, and TSV files."""
+    return ReaderFactory(
+        {
+            ".csv": CsvSalesReader(),
+            ".json": JsonSalesReader(),
+            ".tsv": TsvSalesReader(),
+        }
+    )

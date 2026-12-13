@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Version | 1.0.2 |
-| Implements | `requirements.md` v1.0.2 (R-01 to R-19, AE-01 to AE-16) |
-| Status | Approved input — git tags `spec-1.0`, `spec-1.0.1` and `spec-1.0.2` |
+| Version | 1.1 |
+| Implements | `requirements.md` v1.1 (R-01 to R-20, AE-01 to AE-17) |
+| Status | Approved input — git tags `spec-1.0`, `spec-1.0.1`, `spec-1.0.2` and `spec-1.1` |
 | Authors | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda, Ezequiel |
 | Executed by | Antigravity CLI, one step per feature branch; every merge is approved by a human |
 
@@ -122,12 +122,13 @@ class SalesReader(ABC):
 
 class CsvSalesReader(SalesReader): ...
 class JsonSalesReader(SalesReader): ...
+class TsvSalesReader(SalesReader): ...
 
 class ReaderFactory:
     def __init__(self, readers_by_extension: dict[str, SalesReader]) -> None: ...
     def reader_for(self, path: str) -> SalesReader: ...   # raises UnsupportedFormatError
 
-def default_reader_factory() -> ReaderFactory: ...        # {".csv": CsvSalesReader(), ".json": JsonSalesReader()}
+def default_reader_factory() -> ReaderFactory: ...        # {".csv": CsvSalesReader(), ".json": JsonSalesReader(), ".tsv": TsvSalesReader()}
 ```
 
 ```python
@@ -344,6 +345,23 @@ Each step is done by the agent on its own feature branch created from `develop`,
 - Agent, after `APPROVED release/1.0.0`: merge into `main` with `--no-ff`, create the annotated tag `v1.0.0` on `main`, and merge `release/1.0.0` back into `develop` with `--no-ff`.
 - Verify: `git log --oneline --graph --decorate --all` shows the feature merges on `develop`, the release merge on `main` and the tag.
 
+### Step 9 — TSV input (v1.1, `feature/09-tsv-input`)
+
+- Humans: commit `requirements.md` v1.1 (R-20, AE-17), `implementation-plan.md` v1.1, `acceptance/inputs/sales_valid.tsv`, and the AE-17 check in `acceptance/check_acceptance.py` on `feature/09-tsv-input`, then tag `spec-1.1`.
+- Agent: implement `TsvSalesReader(SalesReader)` and register `.tsv` in `default_reader_factory()` inside `readers.py` (following OCP §4.2 without changing `models.py`, `errors.py`, `validation.py`, `aggregation.py`, `analyser.py`, `exporters.py`, or `cli.py`), add unit/contract and AE-17 end-to-end tests, and update `README.md`.
+- Verify:
+  ```
+  python -m pytest -q                                  → all tests pass
+  python acceptance/check_acceptance.py --local        → AE-01 to AE-15 and AE-17 PASS
+  git diff --stat spec-1.1...HEAD -- sales_analyser/   → only sales_analyser/readers.py changed
+  ```
+
+### Step 10 — Release 1.1.0 (`release/1.1.0`)
+
+- Agent: create `release/1.1.0` from `develop`, set `__version__ = "1.1.0"`, rebuild `sales-analyser:1.1.0` and run the tests in Docker.
+- Humans: run `check_acceptance.py --image sales-analyser:1.1.0` (`17 passed`) and record `git diff --stat v1.0.0 v1.1.0`.
+- Agent, after `APPROVED release/1.1.0`: merge into `main` with `--no-ff`, tag `v1.1.0`, and merge `release/1.1.0` back into `develop` with `--no-ff`.
+
 ## 6. GitFlow conventions
 
 | Item | Rule |
@@ -402,6 +420,7 @@ After `v1.0.0` we add one small requirement:
 | R-17 | all | AE-16 |
 | R-18 | 7 | AE-16 |
 | R-19 | 7 | review of the README |
+| R-20 | 9 | AE-17 |
 
 ## 10. Revision history
 
@@ -410,3 +429,4 @@ After `v1.0.0` we add one small requirement:
 | 1.0 | 2026-12-12 | First approved version | Agents-Practice team |
 | 1.0.1 | 2026-12-12 | Answers to the agent's step 0 questions: `SystemExit` in `main()`, order of file checks in the analyser, pytest pin and `pythonpath`, JSON `Decimal` cases (requirements §11) | Agents-Practice team, decisions prepared with Claude |
 | 1.0.2 | 2026-12-12 | Upper limits for `quantity` and `unit_price`, checked in `validation.py` before any `Decimal` rounding (requirements §11, decision 11) | Agents-Practice team |
+| 1.1 | 2026-12-13 | Added step 9 (`TsvSalesReader` in `readers.py`, `AE-17`) and step 10 (`release/1.1.0`) | Agents-Practice team (Marcos) |

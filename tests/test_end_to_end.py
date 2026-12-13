@@ -225,6 +225,7 @@ def test_ae09_unsupported_format(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert ".xml" in captured.err
     assert ".csv" in captured.err
     assert ".json" in captured.err
+    assert ".tsv" in captured.err
     assert not out_dir.exists()
 
 
@@ -359,3 +360,23 @@ def test_folder_input_and_unwritable_output_dir_return_exit_one(
     assert code_out == 1
     assert err_out.startswith("ERROR ")
     assert "Traceback" not in err_out
+
+
+def test_ae17_valid_tsv(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out_dir = tmp_path / "ae17"
+    code = main([str(INPUTS_DIR / "sales_valid.tsv"), "--output-dir", str(out_dir)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    assert captured.err == ""
+    assert "Read 5 records from 1 file(s): 5 valid, 0 invalid." in captured.out.splitlines()
+    assert (out_dir / "summary.csv").read_text(encoding="utf-8").splitlines() == [
+        "product,quantity,revenue",
+        "Notebook,5,17.50",
+        "Pen,13,15.60",
+        '"Stapler, heavy duty",1,7.95',
+    ]
+    assert json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))["totals"] == {
+        "quantity": 19,
+        "revenue": "41.05",
+    }
