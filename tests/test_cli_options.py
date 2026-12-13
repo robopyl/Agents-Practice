@@ -11,7 +11,7 @@ from sales_analyser.cli import build_parser, main
 
 
 def test_package_version() -> None:
-    assert __version__ == "1.0.0"
+    assert __version__ == "1.1.0"
 
 
 def test_parse_single_input_defaults_format_to_both() -> None:
