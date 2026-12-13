@@ -78,3 +78,9 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 | E-42 | 2026-12-13 | CHECK | `tests/step-09-review.txt` | R-20, AE-17, OCP | Independent run: 118 passed; local acceptance 16 passed, 1 skipped; only `readers.py` changed |
 | E-43 | 2026-12-13 | TOOL | `git/review-step-09.diff` | step 9 | Diff `spec-1.1...feature/09-tsv-input` reviewed before merge |
 | E-44 | 2026-12-13 | TOOL | `git/after-step-09.txt` | GitFlow | History after the step 9 merge (`b6431ce`) |
+| E-45 | 2026-12-13 | CLAIM, TOOL, CHECK | `prompts/step-10-release-1.1.0.md` | step 10, v1.1.0 | Release 1.1.0 built, verified, merged to `main` (`0d98143`), tagged `v1.1.0` |
+| E-46 | 2026-12-13 | CHECK | `acceptance/v1.1.0-release.txt` | AE-01 to AE-17 | Official release 1.1.0 Docker acceptance: 17 passed, 0 failed, 0 skipped |
+| E-47 | 2026-12-13 | TOOL | `docker/release-1.1.0-build-and-run.txt` | R-18, v1.1.0 | `docker build`, default `--help`, and container pytest (`118 passed`) |
+| E-48 | 2026-12-13 | TOOL | `git/release-1.1.0.txt` | GitFlow | Full graph after `v1.1.0` release and back-merge (`fe7907a`) |
+| E-49 | 2026-12-13 | TOOL | `git/authors-release-1.1.0.txt` | GitFlow | Commit authors through release `v1.1.0` |
+| E-50 | 2026-12-13 | TOOL | `git/diff-v1.0.0-v1.1.0.txt` | plan §4.2, §7 | `git diff --stat v1.0.0 v1.1.0` showing OCP (`readers.py` + `__init__.py` only) |

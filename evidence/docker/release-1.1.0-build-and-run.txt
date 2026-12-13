@@ -1,0 +1,98 @@
+﻿$ docker build -t sales-analyser:1.1.0 .
+docker : #0 building with "desktop-linux" instance using docker driver
+En línea: 11 Carácter: 5
++     docker build -t sales-analyser:1.1.0 . 2>&1
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (#0 building wit...g docker driver:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 443B done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 1.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 138B done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 275.87kB 0.0s done
+#5 DONE 0.3s
+
+#6 [1/8] FROM 
+docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 
+0.4s done
+#6 DONE 0.4s
+
+#7 [3/8] COPY requirements-dev.txt .
+#7 CACHED
+
+#8 [4/8] RUN pip install --no-cache-dir -r requirements-dev.txt
+#8 CACHED
+
+#9 [2/8] WORKDIR /app
+#9 CACHED
+
+#10 [5/8] COPY pyproject.toml .
+#10 CACHED
+
+#11 [6/8] COPY sales_analyser/ sales_analyser/
+#11 DONE 0.4s
+
+#12 [7/8] COPY tests/ tests/
+#12 DONE 0.6s
+
+#13 [8/8] COPY acceptance/inputs/ acceptance/inputs/
+#13 DONE 0.7s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 2.7s done
+#14 exporting manifest sha256:4903457acc105eee1a4ffe18e5b61c4ca7ae18a902519639510285a2b04cb9d2
+#14 exporting manifest sha256:4903457acc105eee1a4ffe18e5b61c4ca7ae18a902519639510285a2b04cb9d2 0.2s done
+#14 exporting config sha256:74f522ae1d2e9dea96986023b8dbef720df6efb765d906a51712064d0b338311
+#14 exporting config sha256:74f522ae1d2e9dea96986023b8dbef720df6efb765d906a51712064d0b338311 0.2s done
+#14 exporting attestation manifest sha256:ab307a6c4126f3b5e5e0b898b13c6aaeeb6a7a0165fc696a37b186742a2a11db
+#14 exporting attestation manifest sha256:ab307a6c4126f3b5e5e0b898b13c6aaeeb6a7a0165fc696a37b186742a2a11db 0.2s done
+#14 exporting manifest list sha256:adeba07380dd7192b615bc85149a49f6108c447b7dc4b353c73da464d77d952b
+#14 exporting manifest list sha256:adeba07380dd7192b615bc85149a49f6108c447b7dc4b353c73da464d77d952b 0.2s done
+#14 naming to docker.io/library/sales-analyser:1.1.0
+#14 naming to docker.io/library/sales-analyser:1.1.0 0.0s done
+#14 unpacking to docker.io/library/sales-analyser:1.1.0
+#14 unpacking to docker.io/library/sales-analyser:1.1.0 0.8s done
+#14 DONE 4.6s
+exit=0
+
+$ docker run --rm sales-analyser:1.1.0
+usage: python -m sales_analyser [-h] --output-dir DIR
+                                [--format {csv,json,both}]
+                                INPUT [INPUT ...]
+
+Read sales records from supported input files and write per-product summaries.
+
+positional arguments:
+  INPUT                 One or more input sales files.
+
+options:
+  -h, --help            show this help message and exit
+  --output-dir DIR      Directory where summary files will be written.
+  --format {csv,json,both}
+                        Output summary format (default: both).
+exit=0
+
+$ docker run --rm sales-analyser:1.1.0 python -m pytest -q
+........................................................................ [ 61%]
+..............................................                           [100%]
+118 passed in 0.17s
+exit=0

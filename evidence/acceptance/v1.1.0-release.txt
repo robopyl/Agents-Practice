@@ -1,0 +1,54 @@
+Sales Analyser - acceptance checks (requirements.md section 9)
+Date:        2026-12-13T14:00:13
+Mode:        docker image sales-analyser:1.1.0
+Image ID:    sha256:adeba07380dd7192b615bc85149a49f6108c447b7dc4b353c73da464d77d952b
+Git:         spec-1.1-6-g3c0eda1 on branch release/1.1.0
+Commit:      3c0eda1fc9f6a6bf9c2e59a83efacebc3ff12dc7
+Checker:     Python 3.13.14 on Windows 11
+Run folder:  acceptance/.runs/20261213-140013-docker
+
+[PASS] AE-01 Valid CSV file
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out/ae01  -> exit 0
+[PASS] AE-02 Valid JSON file
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.json --output-dir /out/ae02  -> exit 0
+[PASS] AE-03 Several files and different prices
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv /data/sales_extra.json --output-dir /out/ae03  -> exit 0
+[PASS] AE-04 CSV with invalid records
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_mixed.csv --output-dir /out/ae04  -> exit 0
+[PASS] AE-05 JSON with invalid records
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_mixed.json --output-dir /out/ae05  -> exit 0
+[PASS] AE-06 UTF-8 with BOM and accents
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_bom.csv --output-dir /out/ae06  -> exit 0
+[PASS] AE-07 No records
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/header_only.csv --output-dir /out/ae07  -> exit 0
+[PASS] AE-08 Choosing the output format
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out/ae08-csv --format csv  -> exit 0
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out/ae08-json --format json  -> exit 0
+[PASS] AE-09 Unsupported format
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales.xml --output-dir /out/ae09  -> exit 1
+[PASS] AE-10 Malformed JSON
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/malformed.json --output-dir /out/ae10a  -> exit 1
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/not_a_list.json --output-dir /out/ae10b  -> exit 1
+[PASS] AE-11 CSV without the required columns
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/semicolon.csv --output-dir /out/ae11  -> exit 1
+[PASS] AE-12 File not in UTF-8
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/latin1.csv --output-dir /out/ae12  -> exit 1
+[PASS] AE-13 Missing input file
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/does_not_exist.csv --output-dir /out/ae13  -> exit 1
+[PASS] AE-14 All-or-nothing with several files
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv /data/malformed.json --output-dir /out/ae14  -> exit 1
+[PASS] AE-15 Usage errors
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser  -> exit 2
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out/ae15 --format xml  -> exit 2
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv  -> exit 2
+[PASS] AE-16 Docker: help, tests in the container, outputs kept on the host
+    $ docker image inspect sales-analyser:1.1.0  -> exit 0
+    $ docker run --rm sales-analyser:1.1.0  -> exit 0
+    $ docker run --rm sales-analyser:1.1.0 python -m pytest -q  -> exit 0
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out/ae16  -> exit 0
+    - pytest in the container: 118 passed in 0.16s
+    - the last container was started with --rm; its summaries were read from the host folder
+[PASS] AE-17 Valid TSV file (v1.1)
+    $ docker run --rm --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\inputs,target=/data,readonly --mount type=bind,source=C:\Users\Usuario\Desktop\HPi - Last Dance\Agents-Practice\acceptance\.runs\20261213-140013-docker,target=/out sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.tsv --output-dir /out/ae17  -> exit 0
+
+Total: 17 passed, 0 failed, 0 skipped.

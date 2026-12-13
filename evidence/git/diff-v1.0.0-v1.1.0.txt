@@ -1,0 +1,29 @@
+$ git diff --stat v1.0.0 v1.1.0
+ README.md                                 |  15 +-
+ acceptance/check_acceptance.py            |  14 +-
+ acceptance/inputs/sales_valid.tsv         |   6 +
+ evidence/README.md                        |   8 +
+ evidence/acceptance/v1.0.0-release.txt    |  52 +++++
+ evidence/git/after-step-09.txt            |  82 ++++++++
+ evidence/git/authors-release-1.0.0.txt    |  49 +++++
+ evidence/git/release-1.0.0.txt            |  74 +++++++
+ evidence/git/review-step-09.diff          | 308 ++++++++++++++++++++++++++++++
+ evidence/prompts/step-08-release-1.0.0.md |  27 +++
+ evidence/prompts/step-09-tsv-input.md     |  35 ++++
+ evidence/tests/step-09-review.txt         |  61 ++++++
+ implementation-plan.md                    |  28 ++-
+ requirements.md                           |  36 +++-
+ sales_analyser/__init__.py                |   2 +-
+ sales_analyser/readers.py                 | 138 +++++++------
+ tests/test_cli_options.py                 |   2 +-
+ tests/test_end_to_end.py                  |  21 ++
+ tests/test_readers.py                     |  38 +++-
+ 19 files changed, 915 insertions(+), 81 deletions(-)
+
+$ git diff --stat v1.0.0 v1.1.0 -- sales_analyser/ tests/
+ sales_analyser/__init__.py |   2 +-
+ sales_analyser/readers.py  | 138 +++++++++++++++++++++++++++------------------
+ tests/test_cli_options.py  |   2 +-
+ tests/test_end_to_end.py   |  21 +++++++
+ tests/test_readers.py      |  38 ++++++++++++-
+ 5 files changed, 141 insertions(+), 60 deletions(-)
