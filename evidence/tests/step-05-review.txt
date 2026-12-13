@@ -1,0 +1,44 @@
+Step 5 review run (CHECK), 2026-12-13, on develop merge 2b6f8d3 (feature/05-exporters at 0910176)
+Environment: Windows, PowerShell 5.1, Python 3.13.14, pytest 9.2.0
+
+$ python -m pytest -q
+........................................................................ [ 77%]
+.....................                                                    [100%]
+93 passed in 0.40s
+
+$ python -c (export AE-01 & AE-06 to out/step05-check and inspect)
+exporters_for(both): ['CsvSummaryExporter', 'JsonSummaryExporter']
+summary.csv bytes startswith BOM: False
+product,quantity,revenue
+Notebook,5,17.50
+Pen,13,15.60
+"Stapler, heavy duty",1,7.95
+{
+  "products": [
+    {
+      "product": "Notebook",
+      "quantity": 5,
+      "revenue": "17.50"
+    },
+    {
+      "product": "Pen",
+      "quantity": 13,
+      "revenue": "15.60"
+    },
+    {
+      "product": "Stapler, heavy duty",
+      "quantity": 1,
+      "revenue": "7.95"
+    }
+  ],
+  "totals": {
+    "quantity": 19,
+    "revenue": "41.05"
+  },
+  "records": {
+    "read": 5,
+    "valid": 5,
+    "invalid": 0
+  }
+}
+AE-06 unescaped Boligrafo: True no \u00ed: True
