@@ -1,0 +1,74 @@
+﻿*   ff3324e (HEAD -> develop) Merge release/1.0.0 back into develop
+|\  
+| | *   eaf5249 (tag: v1.0.0, main) Release 1.0.0
+| | |\  
+| | |/  
+| |/|   
+| * | d1217d7 (release/1.0.0) chore(release): set version to 1.0.0 (step 8)
+|/ /  
+* | 8c499ae docs(evidence): step 7 review, Docker acceptance report and history
+* |   7571b47 Merge feature/07-docker-readme into develop (step 7)
+|\ \  
+| * | 193b963 (feature/07-docker-readme) docs(readme): write user and developer README (step 7, R-19)
+| * | 30edc36 feat(docker): add Dockerfile and .dockerignore (step 7, R-17, R-18)
+|/ /  
+* | a3d0099 docs(evidence): step 6 review, diff, local acceptance check and history
+* |   5c3be07 Merge feature/06-cli into develop (step 6)
+|\ \  
+| * | 5eaeb14 (feature/06-cli) test(e2e): add AE-01 to AE-15 end-to-end CLI tests (step 6, R-17)
+| * | 8b3543a feat(cli): integrate analysis pipeline, warnings, summary report and error handling (step 6, R-05, R-12 to R-16)
+|/ /  
+* | 27d087c docs(evidence): step 5 review, diff, independent check and history
+* |   2b6f8d3 Merge feature/05-exporters into develop (step 5)
+|\ \  
+| * | 0910176 (feature/05-exporters) test(exporters): add contract and format tests for exporters (step 5, R-09 to R-11)
+| * | 6ac2b02 feat(exporters): add CSV and JSON summary exporters (step 5, R-09 to R-11, R-13)
+|/ /  
+* | 7bba999 docs(evidence): step 4 review, setup on Marcos's machine, diff and history
+* |   5c27424 Merge feature/04-analyser into develop (step 4)
+|\ \  
+| * | 5865579 (feature/04-analyser) test(analyser): add aggregation and in-memory analyser tests (step 4, R-06 to R-08, R-13, R-14)
+| * | 29afd34 feat(analyser): add aggregation and SalesAnalyser pipeline (step 4, R-06 to R-08, R-13, R-14)
+|/ /  
+* | d7b0c71 (origin/develop) docs(evidence): agy usage output for F-03 (no model with quota left)
+* | dccffe3 docs(evidence): step 3 review, findings F-02 and F-03, human merge
+* |   33c12d1 Merge feature/03-readers into develop (step 3)
+|\ \  
+| * | 3665050 (origin/feature/03-readers) fix(readers): map RecursionError on deeply nested JSON to MalformedFileError (step 3, R-13)
+| * | fd0306b test(readers): reproduce RecursionError on deeply nested JSON (step 3, R-13)
+| * | c760ce4 test(readers): add contract and §7.2 reader tests (step 3, R-01 to R-03, R-13)
+| * | 3edb2e2 feat(readers): add CSV/JSON readers and ReaderFactory (step 3, R-01 to R-03, R-13)
+|/ /  
+* | 4742b62 docs(evidence): step 2 review, finding F-01, before/after checks and history
+* |   64b6797 Merge feature/02-validation into develop (step 2)
+|\ \  
+| * | 314473c (origin/feature/02-validation) fix(validation): enforce upper limits before Decimal quantize (step 2, R-04)
+| * | 94fa9f5 test(validation): add §7.1 upper-limit and 31-digit unit_price tests (step 2, R-04)
+| * | c48a6d7 (tag: spec-1.0.2) docs: requirements and plan v1.0.2 (upper limits for quantity and unit_price)
+| * | e3fa5cc test(validation): add §7.1 validation, model, and error tests (step 2, R-04, R-05, R-06)
+| * | 1fd3504 feat(validation): add record and field validation rules (step 2, R-04, R-05, R-06)
+| * | fea8a2a feat(models): add pipeline dataclasses and error hierarchy (step 2, R-04, R-05, R-13)
+|/ /  
+* | 02c87dd docs(evidence): step 1 review, diff, independent test run, history and environment
+* |   37797c3 Merge feature/01-skeleton into develop (step 1)
+|\ \  
+| * | 34e2540 (origin/feature/01-skeleton) test(cli): add CLI option parsing tests (step 1, R-11, R-15, AE-15)
+| * | 37efa92 feat(cli): add package skeleton and CLI option parser (step 1, R-11, R-15)
+| * | a97e6d1 chore(config): add pytest configuration and dev requirements (step 1, R-17)
+|/ /  
+* | 2a8cd0d docs: same author list in the plan and AGENTS.md as in requirements.md
+* | 544e304 Merge origin/main into develop: Romaisa's author-list edits
+|\| 
+| * 095b09d (origin/main, origin/HEAD) Update authors list in requirements.md
+| *   06b343e Merge pull request #1 from robopyl/develop
+| |\  
+| | * 6b0b254 Update requirements.md
+* | | a14d0f8 docs(evidence): step 0 ambiguity review (prompt, agent answer, decisions)
+* | | a994855 (tag: spec-1.0.1) docs: requirements and plan v1.0.1 (answers to the agent's step 0 questions)
+* | | 5f4deb2 docs(evidence): baseline acceptance run before implementation
+| |/  
+|/|   
+* | eb0ad75 (tag: spec-1.0) docs: approved inputs v1.0 (requirements, plan, agent rules, acceptance checks)
+|/  
+* 9b3293d Update README with project description
+* 82c090f Initial commit
