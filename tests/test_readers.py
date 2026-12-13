@@ -275,6 +275,13 @@ def test_json_rejects_nan_and_infinity(tmp_path: Path) -> None:
         JsonSalesReader().read(str(nan_json))
 
 
+def test_json_deeply_nested_raises_malformed_file_error(tmp_path: Path) -> None:
+    deep_json = tmp_path / "deep.json"
+    deep_json.write_text("[" * 100000 + "]" * 100000, encoding="utf-8")
+    with pytest.raises(MalformedFileError):
+        JsonSalesReader().read(str(deep_json))
+
+
 def test_readers_do_not_validate_field_values(tmp_path: Path) -> None:
     csv_path = tmp_path / "unvalidated.csv"
     csv_path.write_text("product,quantity,unit_price\n,-5,abc\n", encoding="utf-8")
