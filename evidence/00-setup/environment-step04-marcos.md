@@ -7,7 +7,8 @@ Continuation after finding F-03 (Amanda's Antigravity weekly quota reached 0%).
 | Team member (`[X]`) | Marcos Ramírez González (`Marcos <marcosramirez2.7.07@gmail.com>`) | local `git config` |
 | Operating system | Windows, Windows PowerShell 5.1 | terminal environment |
 | Git | `git version 2.56.0.windows.4` | `git --version` |
-| Coding agent | Antigravity 1.5.29 | `agy --version` |
+| Coding agent | Antigravity IDE (CLI 1.5.29 installed) | `agy --version` |
+| Agent mode | Plan + Auto (edits and local commands auto-approved) | Antigravity settings |
 | Account and quota | Marcos's Google account, free plan | F-03 continuation |
 | Model | Gemini 4 Carbon (Medium) | Antigravity model selection |
 | Local Python | `Python 3.13.14` | `python --version` |
