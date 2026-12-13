@@ -102,30 +102,30 @@ python -m pytest
 Build the image:
 
 ```bash
-docker build -t sales-analyser:1.0.0 .
+docker build -t sales-analyser:1.1.0 .
 ```
 
 Show CLI help (default container command):
 
 ```bash
-docker run --rm sales-analyser:1.0.0
+docker run --rm sales-analyser:1.1.0
 ```
 
 Run the automated tests inside the container:
 
 ```bash
-docker run --rm sales-analyser:1.0.0 python -m pytest
+docker run --rm sales-analyser:1.1.0 python -m pytest
 ```
 
 Run the analyser on local files and keep outputs on the host:
 
 - **Bash (Linux / macOS / Git Bash)**:
   ```bash
-  docker run --rm -v "$(pwd)/acceptance/inputs:/data:ro" -v "$(pwd)/out:/out" sales-analyser:1.0.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out
+  docker run --rm -v "$(pwd)/acceptance/inputs:/data:ro" -v "$(pwd)/out:/out" sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out
   ```
 - **Windows PowerShell**:
   ```powershell
-  docker run --rm -v "${PWD}/acceptance/inputs:/data:ro" -v "${PWD}/out:/out" sales-analyser:1.0.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out
+  docker run --rm -v "${PWD}/acceptance/inputs:/data:ro" -v "${PWD}/out:/out" sales-analyser:1.1.0 python -m sales_analyser /data/sales_valid.csv --output-dir /out
   ```
 
 ## Acceptance checks
@@ -134,5 +134,5 @@ The team's acceptance suite (`acceptance/README.md`) verifies AE-01 to AE-17 ind
 
 ```bash
 python acceptance/check_acceptance.py --local
-python acceptance/check_acceptance.py --image sales-analyser:1.0.0
+python acceptance/check_acceptance.py --image sales-analyser:1.1.0
 ```
