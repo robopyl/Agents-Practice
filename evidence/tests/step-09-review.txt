@@ -1,0 +1,61 @@
+Step 9 review run (CHECK), 2026-12-13, on develop merge b6431ce (feature/09-tsv-input at 069e017)
+Environment: Windows, PowerShell 5.1, Python 3.13.14, pytest 9.2.0
+
+$ python -m pytest -q
+........................................................................ [ 61%]
+..............................................                           [100%]
+118 passed in 0.47s
+
+$ python acceptance/check_acceptance.py --local
+Sales Analyser - acceptance checks (requirements.md section 9)
+Date:        2026-12-13T13:59:15
+Mode:        local
+Git:         spec-1.1-4-gb6431ce on branch develop
+Commit:      b6431cea5d4c3e0781da5a968fb776840cf6aaa4
+Checker:     Python 3.13.14 on Windows 11
+Run folder:  acceptance/.runs/20261213-135915-local
+
+[PASS] AE-01 Valid CSV file
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir acceptance/.runs/20261213-135915-local/ae01  -> exit 0
+[PASS] AE-02 Valid JSON file
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.json --output-dir acceptance/.runs/20261213-135915-local/ae02  -> exit 0
+[PASS] AE-03 Several files and different prices
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv acceptance/inputs/sales_extra.json --output-dir acceptance/.runs/20261213-135915-local/ae03  -> exit 0
+[PASS] AE-04 CSV with invalid records
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_mixed.csv --output-dir acceptance/.runs/20261213-135915-local/ae04  -> exit 0
+[PASS] AE-05 JSON with invalid records
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_mixed.json --output-dir acceptance/.runs/20261213-135915-local/ae05  -> exit 0
+[PASS] AE-06 UTF-8 with BOM and accents
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_bom.csv --output-dir acceptance/.runs/20261213-135915-local/ae06  -> exit 0
+[PASS] AE-07 No records
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/header_only.csv --output-dir acceptance/.runs/20261213-135915-local/ae07  -> exit 0
+[PASS] AE-08 Choosing the output format
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir acceptance/.runs/20261213-135915-local/ae08-csv --format csv  -> exit 0
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir acceptance/.runs/20261213-135915-local/ae08-json --format json  -> exit 0
+[PASS] AE-09 Unsupported format
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales.xml --output-dir acceptance/.runs/20261213-135915-local/ae09  -> exit 1
+[PASS] AE-10 Malformed JSON
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/malformed.json --output-dir acceptance/.runs/20261213-135915-local/ae10a  -> exit 1
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/not_a_list.json --output-dir acceptance/.runs/20261213-135915-local/ae10b  -> exit 1
+[PASS] AE-11 CSV without the required columns
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/semicolon.csv --output-dir acceptance/.runs/20261213-135915-local/ae11  -> exit 1
+[PASS] AE-12 File not in UTF-8
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/latin1.csv --output-dir acceptance/.runs/20261213-135915-local/ae12  -> exit 1
+[PASS] AE-13 Missing input file
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/does_not_exist.csv --output-dir acceptance/.runs/20261213-135915-local/ae13  -> exit 1
+[PASS] AE-14 All-or-nothing with several files
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv acceptance/inputs/malformed.json --output-dir acceptance/.runs/20261213-135915-local/ae14  -> exit 1
+[PASS] AE-15 Usage errors
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser  -> exit 2
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv --output-dir acceptance/.runs/20261213-135915-local/ae15 --format xml  -> exit 2
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.csv  -> exit 2
+[SKIP] AE-16 Docker: help, tests in the container, outputs kept on the host
+    skipped: only with --image
+[PASS] AE-17 Valid TSV file (v1.1)
+    $ C:\Users\Usuario\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m sales_analyser acceptance/inputs/sales_valid.tsv --output-dir acceptance/.runs/20261213-135915-local/ae17  -> exit 0
+
+Total: 16 passed, 0 failed, 1 skipped.
+
+$ git diff --stat spec-1.1...069e017 -- sales_analyser/
+ sales_analyser/readers.py | 138 +++++++++++++++++++++++++++-------------------
+ 1 file changed, 82 insertions(+), 56 deletions(-)

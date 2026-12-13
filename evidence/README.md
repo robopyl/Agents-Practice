@@ -74,3 +74,7 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 | E-38 | 2026-12-13 | CHECK | `acceptance/v1.0.0-release.txt` | AE-01 to AE-16 | Official release 1.0.0 Docker acceptance: 16 passed, 0 failed, 0 skipped |
 | E-39 | 2026-12-13 | TOOL | `git/release-1.0.0.txt` | GitFlow | Full graph after `v1.0.0` release and back-merge (`ff3324e`) |
 | E-40 | 2026-12-13 | TOOL | `git/authors-release-1.0.0.txt` | GitFlow | Commit authors through release `v1.0.0` |
+| E-41 | 2026-12-13 | CLAIM, TOOL, CHECK | `prompts/step-09-tsv-input.md` | R-01, R-13, R-20, AE-17 | Step 9 (`spec-1.1` + TSV implementation) approved and merged (`b6431ce`) |
+| E-42 | 2026-12-13 | CHECK | `tests/step-09-review.txt` | R-20, AE-17, OCP | Independent run: 118 passed; local acceptance 16 passed, 1 skipped; only `readers.py` changed |
+| E-43 | 2026-12-13 | TOOL | `git/review-step-09.diff` | step 9 | Diff `spec-1.1...feature/09-tsv-input` reviewed before merge |
+| E-44 | 2026-12-13 | TOOL | `git/after-step-09.txt` | GitFlow | History after the step 9 merge (`b6431ce`) |
