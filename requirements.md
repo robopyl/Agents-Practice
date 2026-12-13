@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | Status | Approved input for the Agents Practice (HPI, Unit 3) |
 | Authors and approvers | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda, Ezequiel |
-| Approved on | 2026-12-12 — git tags `spec-1.0` and `spec-1.0.1` |
+| Approved on | 2026-12-12 — git tags `spec-1.0`, `spec-1.0.1` and `spec-1.0.2` |
 | Implemented by | Antigravity CLI (coding agent), following `implementation-plan.md` v1.0 |
 
 ## 1. Purpose
@@ -57,10 +57,10 @@ A line whose number of fields differs from the number of header columns is an in
 
 **R-04 Record validation.** A record is valid only if all three fields are valid. The tables in §7 are part of this requirement.
 - `product`: text. After removing leading and trailing whitespace it has at least one character. In JSON it must be a string.
-- `quantity`: a whole number of at least 1, written with digits only; spaces around a text value are ignored. In JSON it is an integer number (`3`) or a string of digits (`"3"`); booleans, numbers written with a decimal point (`2.5`, `2.0`), `null` and other types are invalid.
-- `unit_price`: an amount of at least 0, written as digits with an optional decimal point followed by one or two digits (`3`, `0.5`, `1.20`); spaces around a text value are ignored. In JSON it is a number or a string of that form; booleans, `null` and other types are invalid. Signs, currency symbols, thousands separators, decimal commas and exponents (`1e3`) are invalid. A JSON number is judged by its exact decimal value: at most two decimal places (`1.200` and `2.255` are invalid) and no positive exponent (`1e3` is invalid); other exponent forms such as `1.5e-1` are out of scope.
+- `quantity`: a whole number from 1 to 1000000, written with digits only; spaces around a text value are ignored. In JSON it is an integer number (`3`) or a string of digits (`"3"`); booleans, numbers written with a decimal point (`2.5`, `2.0`), `null` and other types are invalid.
+- `unit_price`: an amount from 0 to 999999.99, written as digits with an optional decimal point followed by one or two digits (`3`, `0.5`, `1.20`); spaces around a text value are ignored. In JSON it is a number or a string of that form; booleans, `null` and other types are invalid. Signs, currency symbols, thousands separators, decimal commas and exponents (`1e3`) are invalid. A JSON number is judged by its exact decimal value: at most two decimal places (`1.200` and `2.255` are invalid) and no positive exponent (`1e3` is invalid); other exponent forms such as `1.5e-1` are out of scope.
 
-A missing field (CSV) or missing key (JSON) makes the record invalid.
+A missing field (CSV) or missing key (JSON) makes the record invalid. A value above the upper limit makes the record invalid and never causes a crash; the limits keep every calculation exact.
 
 **R-05 Reporting invalid records.** Invalid records are skipped and contribute to no total. For each one, the tool writes one line to standard error:
 
@@ -152,6 +152,8 @@ All input files are read and checked before any summary is written, and the outp
 | quantity | `3`, `03`, or `3` with spaces around it | yes | 3 |
 | quantity | JSON `3`, JSON `"3"` | yes | 3 |
 | quantity | `0`, `-2` | no | must be a whole number of at least 1 |
+| quantity | `1000000` | yes | 1000000 |
+| quantity | `1000001`, a number with 40 digits | no | must be at most 1000000 |
 | quantity | `2.5`, JSON `2.0` | no | must be a whole number without decimal point |
 | quantity | `abc`, empty | no | not a whole number |
 | quantity | JSON `true`, JSON `null` | no | not a whole number |
@@ -160,6 +162,8 @@ All input files are read and checked before any summary is written, and the outp
 | unit_price | JSON `1.200`, JSON `1e3` | no | more than two decimals; exponent not allowed |
 | unit_price | `-7.95` | no | must be at least 0 |
 | unit_price | `+1.20`, `-0` | no | not a plain decimal amount (signs are not allowed) |
+| unit_price | `999999.99` | yes | 999999.99 |
+| unit_price | `1000000.00`, an amount with 31 digits (text or JSON number) | no | must be at most 999999.99 |
 | unit_price | `2.255` | no | more than two decimals |
 | unit_price | `"1,20"` (decimal comma) | no | not a plain decimal amount |
 | unit_price | `€1.20`, `1e3`, `abc`, empty | no | not a plain decimal amount |
@@ -493,6 +497,7 @@ Ambiguities raised by the coding agent or by the team, and the decision taken, a
 | 8 | Agent, step 0 | AE-06 said "not `Bolígrafo`" with the same word twice. | Typo fixed: the second form is the escape `Bol\u00edgrafo` (AE-06). | 1.0.1 |
 | 9 | Agent, step 0 | `main()` returns an int, but argparse raises `SystemExit`. | `main()` catches the `SystemExit` raised by argparse and returns its code (plan §3). | 1.0.1 |
 | 10 | Agent, step 0 | Exact pytest pin, and `pythonpath` in `pyproject.toml`? | `pytest==9.2.0` and `pythonpath = ["."]` (plan §2 and step 1). | 1.0.1 |
+| 11 | Our review, step 2 | A `unit_price` with more than 28 significant digits made validation raise `decimal.InvalidOperation` (a traceback), and a `quantity` with 40 digits was accepted, which would make revenue inexact. | Upper limits: `quantity` at most 1000000 and `unit_price` at most 999999.99; larger values are invalid records (R-04, §7.1). | 1.0.2 |
 
 ## 12. Revision history
 
@@ -500,3 +505,4 @@ Ambiguities raised by the coding agent or by the team, and the decision taken, a
 |---|---|---|---|
 | 1.0 | 2026-12-12 | First approved version | Agents-Practice team |
 | 1.0.1 | 2026-12-12 | Answers to the agent's step 0 questions (§11): JSON numbers, signs and leading zeros, missing-field reason, CSV header and parse errors, order of file checks, `Wrote` paths and output folder timing, warnings when no record is valid, AE-06 typo | Agents-Practice team, decisions prepared with Claude |
+| 1.0.2 | 2026-12-12 | Upper limits for `quantity` and `unit_price` (§11, decision 11) | Agents-Practice team, found in the step 2 review prepared with Claude |

@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Version | 1.0.1 |
-| Implements | `requirements.md` v1.0.1 (R-01 to R-19, AE-01 to AE-16) |
-| Status | Approved input — git tags `spec-1.0` and `spec-1.0.1` |
+| Version | 1.0.2 |
+| Implements | `requirements.md` v1.0.2 (R-01 to R-19, AE-01 to AE-16) |
+| Status | Approved input — git tags `spec-1.0`, `spec-1.0.1` and `spec-1.0.2` |
 | Authors | Agents-Practice team: Romaisa, Dayron, Marcos, Amanda, Ezequiel |
 | Executed by | Antigravity CLI, one step per feature branch; every merge is approved by a human |
 
@@ -409,3 +409,4 @@ After `v1.0.0` we add one small requirement:
 |---|---|---|---|
 | 1.0 | 2026-12-12 | First approved version | Agents-Practice team |
 | 1.0.1 | 2026-12-12 | Answers to the agent's step 0 questions: `SystemExit` in `main()`, order of file checks in the analyser, pytest pin and `pythonpath`, JSON `Decimal` cases (requirements §11) | Agents-Practice team, decisions prepared with Claude |
+| 1.0.2 | 2026-12-12 | Upper limits for `quantity` and `unit_price`, checked in `validation.py` before any `Decimal` rounding (requirements §11, decision 11) | Agents-Practice team |
