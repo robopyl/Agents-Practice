@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from sales_analyser import __version__
@@ -29,9 +31,19 @@ def test_parse_multiple_inputs_and_format(fmt: str) -> None:
     assert args.format == fmt
 
 
-def test_main_valid_options_returns_zero() -> None:
-    code = main(["a.csv", "--output-dir", "out", "--format", "csv"])
+def test_main_valid_options_returns_zero(tmp_path: Path) -> None:
+    out_dir = tmp_path / "out"
+    code = main(
+        [
+            "acceptance/inputs/sales_valid.csv",
+            "--output-dir",
+            str(out_dir),
+            "--format",
+            "csv",
+        ]
+    )
     assert code == 0
+    assert (out_dir / "summary.csv").is_file()
 
 
 def test_main_help_exits_zero_and_lists_options(
