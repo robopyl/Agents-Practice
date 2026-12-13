@@ -17,6 +17,7 @@ Input format is chosen by file extension (case-insensitive):
 
 - **CSV (`.csv`)**: UTF-8 (with or without BOM), `,` delimiter, RFC 4180 `"` quoting, header row containing `product`, `quantity`, and `unit_price` in any order (extra columns ignored, blank lines skipped).
 - **JSON (`.json`)**: UTF-8 (with or without BOM), top-level JSON array of objects containing `product`, `quantity`, and `unit_price` (extra keys ignored).
+- **TSV (`.tsv`)**: UTF-8 (with or without BOM), tab (`\t`) delimiter, RFC 4180 `"` quoting (unquoted commas are allowed in field values), same required header columns and blank-line rules as CSV.
 
 Validation rules per record:
 - `product`: non-empty text after trimming surrounding whitespace (case-sensitive grouping).
@@ -129,7 +130,7 @@ Run the analyser on local files and keep outputs on the host:
 
 ## Acceptance checks
 
-The team's acceptance suite (`acceptance/README.md`) verifies AE-01 to AE-16 independently of the unit tests:
+The team's acceptance suite (`acceptance/README.md`) verifies AE-01 to AE-17 independently of the unit tests:
 
 ```bash
 python acceptance/check_acceptance.py --local
