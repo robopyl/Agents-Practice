@@ -366,7 +366,7 @@ def ae09(ctx: Context) -> Check:
     c = Check("AE-09", "Unsupported format")
     run = ctx.run(c, ["IN:sales.xml", "--output-dir", "OUT:ae09"])
     expect_exit(c, run, 1)
-    expect_error(c, run, "sales.xml", ".xml", ".csv", ".json")
+    expect_error(c, run, "sales.xml", ".xml", ".csv", ".json", ".tsv")
     expect_no_summaries(c, ctx.out("ae09"))
     return c
 
@@ -469,7 +469,17 @@ def ae16(ctx: Context) -> Check:
     return c
 
 
-EXAMPLES = (ae01, ae02, ae03, ae04, ae05, ae06, ae07, ae08, ae09, ae10, ae11, ae12, ae13, ae14, ae15, ae16)
+def ae17(ctx: Context) -> Check:
+    c = Check("AE-17", "Valid TSV file (v1.1)")
+    run = ctx.run(c, ["IN:sales_valid.tsv", "--output-dir", "OUT:ae17"])
+    expect_exit(c, run, 0)
+    expect_report(c, run, "Read 5 records from 1 file(s): 5 valid, 0 invalid.", 2)
+    expect_no_warnings(c, run)
+    expect_summaries(c, ctx.out("ae17"), "AE-01")
+    return c
+
+
+EXAMPLES = (ae01, ae02, ae03, ae04, ae05, ae06, ae07, ae08, ae09, ae10, ae11, ae12, ae13, ae14, ae15, ae16, ae17)
 
 
 # --------------------------------------------------------------------------- report
