@@ -40,4 +40,4 @@ The weekly limit of the free plan. Possible contributing factors, which we did n
 
 ## Subsequent check
 
-Open.
+Steps 4 to 10 continued cleanly on Marcos Ramírez González's computer and Google account (`evidence/00-setup/environment-step04-marcos.md`), using Antigravity `1.5.29` and model `Gemini 4 Carbon (Medium)`. All remaining steps, Docker releases (`v1.0.0`, `v1.1.0`), and acceptance checks passed without hitting quota limits.

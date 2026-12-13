@@ -51,3 +51,8 @@ python -m pytest -q > evidence/tests/step-03-local.txt 2>&1
 | E-15 | 2026-12-13 | CHECK | `tests/step-03-review.txt` | R-01 to R-03, R-13 | Independent runs: acceptance inputs, malformed files, before and after the fix for F-02 |
 | E-16 | 2026-12-13 | TOOL | `git/review-step-03.diff` | step 3 | Diff reviewed before the merge |
 | E-17 | 2026-12-13 | TOOL | `git/after-step-03.txt` | GitFlow | History after the step 3 merge (`33c12d1`, by a human) |
+| E-18 | 2026-12-13 | TOOL | `00-setup/environment-step04-marcos.md` | F-03 | New machine & account setup (Marcos, Python 3.13.14, agy 1.5.29, Gemini 4 Carbon (Medium), 75 passed baseline) |
+| E-19 | 2026-12-13 | CLAIM, TOOL, CHECK | `prompts/step-04-analyser.md` | R-06 to R-08, R-13, R-14 | Step 4 approved and merged (`5c27424`) |
+| E-20 | 2026-12-13 | CHECK | `tests/step-04-review.txt` | R-06 to R-08, R-13 | Independent run: 85 passed, Decision 5 folder/missing check, AE-01/03/04 totals |
+| E-21 | 2026-12-13 | TOOL | `git/review-step-04.diff` | step 4 | Diff reviewed before the merge |
+| E-22 | 2026-12-13 | TOOL | `git/after-step-04.txt` | GitFlow | History after the step 4 merge (`5c27424`) |
